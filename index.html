@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SIPOC Quiz · Dattos Ops</title>
+<link rel="icon" href="https://www.dattos.com.br/wp-content/uploads/2024/09/Dattos-Favicon-1.svg"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#F5F4F2;--surface:#FFF;--border:rgba(0,0,0,.10);--border2:rgba(0,0,0,.18);
+  --text:#1A1918;--muted:#6B6963;--hint:#9E9A94;
+  --purple:#534AB7;--purple-l:#EEEDFE;--purple-d:#3C3489;
+  --green:#3B6D11;--green-l:#EAF3DE;--red:#A32D2D;--red-l:#FCEBEB;
+  --amber:#633806;--amber-l:#FAEEDA;--blue:#0C447C;--blue-l:#E6F1FB;
+  --gold:#B8860B;--gold-l:#FFF8E1;--r:12px;--rs:8px;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#111110;--surface:#1C1B1A;--border:rgba(255,255,255,.10);--border2:rgba(255,255,255,.18);
+  --text:#F0EEE8;--muted:#9E9A94;--hint:#6B6963;
+  --purple-l:#26215C;--green-l:#173404;--red-l:#501313;--amber-l:#412402;--blue-l:#042C53;
+  --blue:#85B7EB;--green:#C0DD97;--red:#F09595;--amber:#FAC775;--gold:#FFD700;--gold-l:#2A2000;
+}}
+html{font-size:16px}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100dvh;display:flex;flex-direction:column;align-items:center}
+.page{width:100%;max-width:720px;padding:1.5rem 1rem 4rem}
+.screen{display:none}.screen.active{display:block}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.75rem;gap:8px;flex-wrap:wrap}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-wrap img{height:28px;width:auto}
+.logo-div{width:1px;height:22px;background:var(--border2)}
+.logo-lbl{font-size:13px;font-weight:500;color:var(--muted)}
+.topbar-btns{display:flex;gap:8px}
+.card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:1.5rem;margin-bottom:1rem}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;border:.5px solid var(--border2);border-radius:var(--rs);background:transparent;color:var(--text);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;transition:background .12s,transform .08s;white-space:nowrap}
+.btn:hover{background:var(--bg)}.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--purple);color:#fff;border-color:var(--purple)}
+.btn-primary:hover{background:var(--purple-d);border-color:var(--purple-d)}
+.btn-lg{padding:13px 28px;font-size:16px;border-radius:var(--r)}
+.btn-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:1.5rem}
+.btn-full{width:100%;justify-content:center}
+
+/* form */
+.form-group{margin-bottom:1rem}
+.form-label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-bottom:5px}
+.form-input{width:100%;padding:10px 14px;border:.5px solid var(--border2);border-radius:var(--rs);font-size:15px;background:var(--surface);color:var(--text);font-family:inherit}
+.form-input:focus{outline:none;border-color:var(--purple);box-shadow:0 0 0 3px rgba(83,74,183,.12)}
+.form-input::placeholder{color:var(--hint)}
+.form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236B6963' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err-msg{color:var(--red);font-size:13px;margin-top:6px;display:none}
+.divider{display:flex;align-items:center;gap:12px;margin:1.25rem 0;color:var(--hint);font-size:13px}
+.divider::before,.divider::after{content:'';flex:1;height:.5px;background:var(--border2)}
+
+/* user badge */
+.user-badge{display:flex;align-items:center;gap:8px;background:var(--purple-l);border-radius:var(--rs);padding:6px 12px}
+.user-avatar{width:28px;height:28px;border-radius:50%;background:var(--purple);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0}
+.user-info{font-size:12px;line-height:1.4}
+.user-name{font-weight:600;color:var(--purple-d)}
+.user-squad{color:var(--muted)}
+
+/* home */
+.hero{text-align:center;padding:1.5rem 1rem 1rem}
+.hero-icon{font-size:48px;margin-bottom:.75rem}
+.hero h1{font-size:22px;font-weight:600;margin-bottom:.5rem;line-height:1.3}
+.hero p{font-size:15px;color:var(--muted);line-height:1.6;max-width:440px;margin:0 auto 1.5rem}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--bg);border-radius:var(--rs);padding:.875rem;text-align:center}
+.stat-val{font-size:20px;font-weight:600}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:1rem}
+.pill{padding:5px 14px;border:.5px solid var(--border2);border-radius:20px;font-size:13px;cursor:pointer;background:var(--surface);color:var(--muted);font-family:inherit;transition:background .12s,color .12s,border-color .12s}
+.pill.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.pill:hover:not(.active){background:var(--bg)}
+
+/* quiz */
+.prog-track{width:100%;height:4px;background:var(--bg);border-radius:2px;margin-bottom:1.25rem}
+.prog-bar{height:4px;background:var(--purple);border-radius:2px;transition:width .35s ease}
+.meta-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.q-counter{font-size:13px;color:var(--muted)}
+.timer{font-size:26px;font-weight:600;font-variant-numeric:tabular-nums;min-width:40px;text-align:right}
+.timer.urgent{color:#E24B4A}
+.q-badge{display:inline-block;background:var(--purple-l);color:var(--purple-d);font-size:12px;font-weight:500;padding:3px 10px;border-radius:var(--rs);margin-bottom:.75rem}
+.q-text{font-size:16px;font-weight:500;line-height:1.55;margin-bottom:1.25rem}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{padding:12px 16px;border:.5px solid var(--border2);border-radius:var(--rs);cursor:pointer;font-size:14px;line-height:1.5;color:var(--text);background:var(--surface);text-align:left;font-family:inherit;transition:background .12s,border-color .12s,transform .08s}
+.opt:hover:not(:disabled){background:var(--bg);border-color:var(--purple)}.opt:active:not(:disabled){transform:scale(.99)}
+.opt.correct{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.opt.wrong{background:var(--red-l);border-color:var(--red);color:var(--red)}
+.opt.reveal{background:var(--green-l);border-color:var(--green);color:var(--green)}
+.opt:disabled{cursor:default}
+.feedback{margin-top:1rem;padding:12px 16px;border-radius:var(--rs);font-size:13px;line-height:1.6;display:none}
+.feedback.ok{background:var(--green-l);color:var(--green)}
+.feedback.fail{background:var(--red-l);color:var(--red)}
+.next-wrap{text-align:right;margin-top:1.25rem}
+
+/* result */
+.score-big{font-size:52px;font-weight:700;color:var(--purple);text-align:center;margin:.5rem 0 .25rem}
+.score-label{text-align:center;font-size:14px;color:var(--muted);margin-bottom:1.5rem}
+.breakdown-title{font-size:13px;font-weight:500;color:var(--muted);margin-bottom:.6rem}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1.25rem}
+.badge{padding:4px 12px;border-radius:var(--rs);font-size:12px;font-weight:500}
+.b-ok{background:var(--green-l);color:var(--green)}
+.b-mid{background:var(--blue-l);color:var(--blue)}
+.b-low{background:var(--amber-l);color:var(--amber)}
+.b-bad{background:var(--red-l);color:var(--red)}
+.saving-msg{text-align:center;padding:.75rem;font-size:14px;color:var(--muted)}.stat-ok .stat-val{color:var(--green)}.stat-bad .stat-val{color:var(--red)}.stat-pri .stat-val{color:var(--purple)}
+
+/* podium */
+.podium-wrap{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:1rem 0 1.5rem}
+.podium-col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.podium-avatar{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;color:#fff}
+.podium-name{font-size:12px;font-weight:600;text-align:center;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium-squad{font-size:11px;color:var(--muted);text-align:center;max-width:88px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium-pts{font-size:11px;color:var(--muted)}
+.podium-block{border-radius:var(--rs) var(--rs) 0 0;display:flex;align-items:center;justify-content:center;font-size:20px;width:88px}
+.p1 .podium-avatar{background:var(--gold)}
+.p2 .podium-avatar{background:#888}
+.p3 .podium-avatar{background:#A0522D}
+.p1 .podium-block{background:var(--gold-l);border:2px solid var(--gold);height:96px}
+.p2 .podium-block{background:var(--bg);border:.5px solid var(--border2);height:72px}
+.p3 .podium-block{background:var(--bg);border:.5px solid var(--border2);height:52px}
+
+/* leaderboard */
+.lb-tabs,.tab-bar{display:flex;gap:0;margin-bottom:1.25rem;border-bottom:.5px solid var(--border)}
+.lb-tab{padding:8px 18px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;margin-bottom:-1px;transition:color .15s,border-color .15s}
+.lb-tab.active{color:var(--purple);border-bottom-color:var(--purple)}.lb-tab:hover:not(.active){color:var(--text)}
+.lb-table,.data-table{width:100%;border-collapse:collapse}
+.lb-table th,.data-table th{font-size:12px;font-weight:500;color:var(--muted);padding:8px 12px;text-align:left;background:var(--bg);border-bottom:.5px solid var(--border)}
+.lb-table th:last-child,.lb-table td:last-child,.data-table th:last-child,.data-table td:last-child{text-align:right}
+.lb-table td,.data-table td{padding:11px 12px;font-size:14px;border-bottom:.5px solid var(--border);vertical-align:middle}
+.lb-table tr:last-child td,.data-table tr:last-child td{border-bottom:none}
+.lb-table tr.me td,.data-table tr.highlight td{background:var(--purple-l)}
+.squad-chip{display:inline-block;padding:2px 8px;border-radius:var(--rs);font-size:11px;font-weight:500;background:var(--purple-l);color:var(--purple-d)}
+.lb-empty{text-align:center;padding:3rem 1rem;color:var(--muted);font-size:14px}
+.lb-empty span{font-size:36px;display:block;margin-bottom:.75rem;opacity:.4}
+
+/* admin */
+.admin-tab{padding:8px 18px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--muted);font-size:14px;font-weight:500;cursor:pointer;font-family:inherit;margin-bottom:-1px;transition:color .15s,border-color .15s}
+.admin-tab.active{color:var(--purple);border-bottom-color:var(--purple)}
+.admin-tab:hover:not(.active){color:var(--text)}
+.admin-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem}
+.admin-stat{background:var(--bg);border-radius:var(--rs);padding:.875rem;text-align:center}
+.admin-stat-val{font-size:22px;font-weight:600;color:var(--purple)}
+.admin-stat-lbl{font-size:11px;color:var(--muted);margin-top:2px}
+.filter-row{display:flex;gap:8px;margin-bottom:1rem;flex-wrap:wrap}
+.filter-btn{padding:5px 12px;border:.5px solid var(--border2);border-radius:20px;font-size:12px;cursor:pointer;background:var(--surface);color:var(--muted);font-family:inherit;transition:background .12s,color .12s,border-color .12s}
+.filter-btn.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+.person-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:1.25rem;margin-bottom:.75rem}
+.person-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;gap:8px;flex-wrap:wrap}
+.person-name{font-size:15px;font-weight:600}
+.person-meta{font-size:12px;color:var(--muted)}
+.proc-bars{display:flex;flex-direction:column;gap:8px}
+.proc-row{display:flex;align-items:center;gap:10px}
+.proc-label{font-size:12px;font-weight:500;width:130px;flex-shrink:0;color:var(--muted)}
+.proc-track{flex:1;height:8px;background:var(--bg);border-radius:4px;overflow:hidden}
+.proc-fill{height:8px;border-radius:4px;transition:width .5s ease}
+.proc-pct{font-size:12px;font-weight:500;width:36px;text-align:right;flex-shrink:0}
+.fill-ok{background:var(--green)}.fill-mid{background:#EF9F27}.fill-low{background:var(--red)}
+.tag-ok{background:var(--green-l);color:var(--green);font-size:11px;padding:2px 8px;border-radius:var(--rs);font-weight:500}
+.tag-needs,.tag-bad{background:var(--red-l);color:var(--red);font-size:11px;padding:2px 8px;border-radius:var(--rs);font-weight:500}.tag-warn{background:var(--amber-l);color:var(--amber);font-size:11px;padding:2px 8px;border-radius:var(--rs);font-weight:500}
+
+/* detail table */
+.detail-table{width:100%;border-collapse:collapse;font-size:13px}
+.detail-table th{background:var(--bg);padding:8px 10px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);border-bottom:.5px solid var(--border);white-space:nowrap}
+.detail-table td{padding:9px 10px;border-bottom:.5px solid var(--border);vertical-align:top;line-height:1.4}
+.detail-table tr:last-child td{border-bottom:none}
+.detail-table tr.group-header td{background:var(--purple-l);font-weight:600;color:var(--purple-d);font-size:12px}
+.ans-ok{color:var(--green);font-weight:600}
+.ans-fail{color:var(--red);font-weight:600}
+.ans-timeout{color:var(--hint);font-weight:500}
+
+/* admin login */
+.admin-login{max-width:340px;margin:0 auto;text-align:center;padding:2rem 1rem}
+
+/* misc */
+.spinner{display:inline-block;width:18px;height:18px;border:2px solid var(--border2);border-top-color:var(--purple);border-radius:50%;animation:spin .7s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.live-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+@media(max-width:480px){
+  .hero h1{font-size:20px}.stat-val{font-size:18px}.score-big{font-size:40px}
+  .card{padding:1rem}.form-row{grid-template-columns:1fr}
+  .podium-block{width:70px}.podium-avatar{width:42px;height:42px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo-wrap">
+    <img src="https://www.dattos.com.br/wp-content/uploads/2024/09/Dattos-Favicon-1.svg" alt="Dattos" onerror="this.style.display='none'"/>
+    <div class="logo-div"></div>
+    <span class="logo-lbl">SIPOC Quiz</span>
+  </div>
+  <div class="topbar-btns">
+    <div id="topbar-user" style="display:none"></div>
+    <button class="btn" onclick="showScreen('leaderboard')">🏆 Placar</button>
+    <button class="btn" onclick="showAdminLogin()" style="font-size:13px">⚙️ Admin</button>
+  </div>
+</div>
+
+<!-- ══ AUTH: BOAS-VINDAS ══ -->
+<div id="auth" class="screen active">
+  <div class="card" style="max-width:420px;margin:0 auto">
+    <div style="text-align:center;padding:1rem 0 1.5rem">
+      <div style="font-size:44px;margin-bottom:.75rem">🎯</div>
+      <h1 style="font-size:20px;font-weight:600;margin-bottom:.4rem">SIPOC Quiz · Dattos Ops</h1>
+      <p style="font-size:14px;color:var(--muted)">Faça login ou crie sua conta para começar</p>
+    </div>
+    <div class="divider">entrar</div>
+    <div class="form-group">
+      <label class="form-label">Login</label>
+      <input class="form-input" id="login-user" placeholder="seu.login" autocomplete="username"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Senha</label>
+      <input class="form-input" id="login-pass" type="password" placeholder="••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <div class="err-msg" id="login-err">Login ou senha incorretos</div>
+    <button class="btn btn-primary btn-full btn-lg" onclick="doLogin()" style="margin-top:.5rem">Entrar</button>
+    <div class="divider">ou crie sua conta</div>
+    <button class="btn btn-full" onclick="showScreen('register')">Criar conta →</button>
+  </div>
+</div>
+
+<!-- ══ AUTH: CADASTRO ══ -->
+<div id="register" class="screen">
+  <div class="card" style="max-width:480px;margin:0 auto">
+    <div style="margin-bottom:1.25rem">
+      <h2 style="font-size:18px;font-weight:600">Criar conta</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:3px">Preencha seus dados para participar do quiz</p>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Nome completo *</label>
+        <input class="form-input" id="reg-name" placeholder="Seu nome"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Login * <span style="font-size:11px;color:var(--hint)">(sem espaços)</span></label>
+        <input class="form-input" id="reg-login" placeholder="seu.login" autocomplete="username"/>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">E-mail *</label>
+      <input class="form-input" id="reg-email" type="email" placeholder="nome@dattos.com.br"/>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Squad *</label>
+        <select class="form-input form-select" id="reg-squad">
+          <option value="">Selecione...</option>
+          <option>Squad A</option>
+          <option>Squad B</option>
+          <option>Squad C</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha *</label>
+        <input class="form-input" id="reg-pass" type="password" placeholder="mínimo 4 caracteres"/>
+      </div>
+    </div>
+    <div class="err-msg" id="reg-err">Preencha todos os campos obrigatórios</div>
+    <div style="display:flex;gap:10px;margin-top:.5rem">
+      <button class="btn" onclick="showScreen('auth')">← Voltar</button>
+      <button class="btn btn-primary btn-full" onclick="doRegister()">Criar conta e entrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HOME ══ -->
+<div id="home" class="screen">
+  <div class="card">
+    <div class="hero">
+      <div class="hero-icon">🎯</div>
+      <h1>Teste seu conhecimento dos processos</h1>
+      <p>Quiz de competição baseado nos SIPOCs P01–P07 da Iniciativa Processos. Responda rápido — a velocidade conta pontos!</p>
+      <div class="stat-grid">
+        <div class="stat"><div class="stat-val">130+</div><div class="stat-lbl">perguntas</div></div>
+        <div class="stat"><div class="stat-val">20</div><div class="stat-lbl">por partida</div></div>
+        <div class="stat"><div class="stat-val">20s</div><div class="stat-lbl">por questão</div></div>
+      </div>
+      <div id="home-user-info" style="margin-bottom:1rem"></div>
+      <button class="btn btn-primary btn-lg" style="margin-bottom:1rem" onclick="startQuiz()">▶ Começar partida</button>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:.75rem">Escolha um tema ou jogue com todos:</p>
+      <div class="pills">
+        <button class="pill active" onclick="setFilter('all',this)">Todos</button>
+        <button class="pill" onclick="setFilter('P01',this)">P01 Assessment</button>
+        <button class="pill" onclick="setFilter('P02',this)">P02 Arquitetura</button>
+        <button class="pill" onclick="setFilter('P03',this)">P03 Planejamento</button>
+        <button class="pill" onclick="setFilter('P04',this)">P04 Execução</button>
+        <button class="pill" onclick="setFilter('P05',this)">P05 Qualidade</button>
+        <button class="pill" onclick="setFilter('P06',this)">P06 Op. Assistida</button>
+        <button class="pill" onclick="setFilter('P07',this)">P07 Go-live</button>
+      </div>
+      <div style="margin-top:1.25rem">
+        <button class="btn" style="font-size:13px" onclick="doLogout()">↩ Sair</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ QUIZ ══ -->
+<div id="quiz" class="screen">
+  <div class="prog-track"><div class="prog-bar" id="prog-bar" style="width:0%"></div></div>
+  <div class="meta-row">
+    <span class="q-counter" id="q-counter">Pergunta 1 de 20</span>
+    <span class="timer" id="timer">20</span>
+  </div>
+  <div class="card">
+    <span class="q-badge" id="q-badge">P01</span>
+    <div class="q-text" id="q-text"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+  <div class="next-wrap"><button class="btn btn-primary" id="next-btn" style="display:none" onclick="nextQ()">Próxima →</button></div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div id="result" class="screen">
+  <div class="card">
+    <div class="score-big" id="r-score">0</div>
+    <div class="score-label" id="r-label">pts</div>
+    <div class="stat-grid">
+      <div class="stat"><div class="stat-val" id="r-correct">0</div><div class="stat-lbl">acertos</div></div>
+      <div class="stat"><div class="stat-val" id="r-avg">0s</div><div class="stat-lbl">tempo médio</div></div>
+      <div class="stat"><div class="stat-val" id="r-streak">0</div><div class="stat-lbl">sequência</div></div>
+    </div>
+    <div class="breakdown-title">Desempenho por processo</div>
+    <div class="badges" id="r-badges"></div>
+    <div id="r-needs" style="margin-bottom:1rem"></div>
+    <div id="save-status" class="saving-msg"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="startQuiz()">↺ Jogar de novo</button>
+      <button class="btn" onclick="showScreen('leaderboard')">🏆 Placar</button>
+      <button class="btn" onclick="showScreen('home')">⌂ Início</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LEADERBOARD ══ -->
+<div id="leaderboard" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px">
+    <div>
+      <div style="font-size:18px;font-weight:600">🏆 Placar</div>
+      <div style="font-size:13px;color:var(--muted)"><span class="live-dot"></span>Tempo real</div>
+    </div>
+    <button class="btn" onclick="showScreen('home')">← Voltar</button>
+  </div>
+  <div class="lb-tabs">
+    <button class="lb-tab active" id="lbt-individual" onclick="switchLbTab('individual')">👤 Individual</button>
+    <button class="lb-tab" id="lbt-squad" onclick="switchLbTab('squad')">👥 Por Squad</button>
+  </div>
+  <!-- Individual -->
+  <div id="lb-individual">
+    <div class="card" style="padding:1.25rem 1rem 1rem">
+      <div style="text-align:center;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:1rem">Top 3 Jogadores</div>
+      <div class="podium-wrap" id="podium-ind"></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden"><div id="lb-ind-body"><div class="lb-empty"><span class="spinner"></span></div></div></div>
+  </div>
+  <!-- Squad -->
+  <div id="lb-squad" style="display:none">
+    <div class="card" style="padding:1.25rem 1rem 1rem">
+      <div style="text-align:center;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:1rem">Top 3 Squads</div>
+      <div class="podium-wrap" id="podium-squad"></div>
+    </div>
+    <div class="card" style="padding:0;overflow:hidden"><div id="lb-squad-body"><div class="lb-empty"><span class="spinner"></span></div></div></div>
+  </div>
+</div>
+
+<!-- ══ ADMIN LOGIN ══ -->
+<div id="admin-login" class="screen">
+  <div class="card">
+    <div class="admin-login">
+      <div style="font-size:40px;margin-bottom:1rem">🔐</div>
+      <h2 style="font-size:18px;font-weight:600;margin-bottom:.5rem">Acesso Administrador</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:1.5rem">Digite a senha para acessar o painel</p>
+      <input type="password" id="admin-pass" class="form-input" placeholder="Senha..." onkeydown="if(event.key==='Enter')checkAdmin()" style="text-align:center;letter-spacing:.15em;margin-bottom:10px"/>
+      <div class="err-msg" id="admin-err" style="display:block;visibility:hidden">Senha incorreta</div>
+      <button class="btn btn-primary btn-full" onclick="checkAdmin()">Entrar</button>
+      <div style="margin-top:1rem"><button class="btn btn-full" onclick="showScreen('home')">← Voltar</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ ADMIN ══ -->
+<div id="admin" class="screen">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:10px">
+    <div>
+      <div style="font-size:20px;font-weight:600">📊 Painel Admin</div>
+      <div style="font-size:13px;color:var(--muted)"><span class="live-dot"></span>Tempo real</div>
+    </div>
+    <button class="btn" onclick="showScreen('home')">← Sair</button>
+  </div>
+  <div style="display:flex;gap:8px;margin-bottom:1.5rem;border-bottom:.5px solid var(--border)">
+    <button class="admin-tab active" id="tab-progress" onclick="switchAdminTab('progress')">📈 Progresso</button>
+    <button class="admin-tab" id="tab-detail"   onclick="switchAdminTab('detail')">📋 Respostas</button>
+    <button class="admin-tab" id="tab-users"    onclick="switchAdminTab('users')">👥 Usuários</button>
+  </div>
+  <!-- Progresso -->
+  <div id="admin-tab-progress">
+    <div class="admin-summary" id="admin-summary"></div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="adminFilter('all',this)">Todos</button>
+      <button class="filter-btn" onclick="adminFilter('needs',this)">⏳ Pendentes</button>
+      <button class="filter-btn" onclick="adminFilter('ok',this)">✅ Aprovados</button>
+    </div>
+    <div id="admin-squad-filter" style="margin-bottom:1rem"></div>
+    <div id="admin-people"></div>
+  </div>
+  <!-- Respostas -->
+  <div id="admin-tab-detail" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:10px">
+      <div style="font-size:14px;color:var(--muted)">Todas as respostas por jogador e partida</div>
+      <button class="btn btn-primary" onclick="exportXlsx()">⬇️ Exportar XLSX</button>
+    </div>
+    <div id="admin-detail-body"><div style="text-align:center;padding:2rem"><span class="spinner"></span></div></div>
+  </div>
+  <!-- Usuários -->
+  <div id="admin-tab-users" style="display:none">
+    <div style="font-size:14px;color:var(--muted);margin-bottom:1rem">Todos os usuários cadastrados</div>
+    <div class="card" style="padding:0;overflow:hidden"><div id="admin-users-body"><div style="text-align:center;padding:2rem"><span class="spinner"></span></div></div></div>
+  </div>
+</div>
+
+</div><!-- /page -->
+
+<!-- Firebase -->
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,addDoc,setDoc,getDoc,doc,query,orderBy,limit,onSnapshot,serverTimestamp,getDocs,where}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const cfg={
+  apiKey:"AIzaSyASQ4dxQFbb7MWQnfAqk0u5VfFi9qPYTvY",
+  authDomain:"dattos-sipoc-quiz.firebaseapp.com",
+  projectId:"dattos-sipoc-quiz",
+  storageBucket:"dattos-sipoc-quiz.firebasestorage.app",
+  messagingSenderId:"35779326173",
+  appId:"1:35779326173:web:d5f7ff2299ae1e1803ab34"
+};
+const app=initializeApp(cfg);
+const db=getFirestore(app);
+window._db=db;
+window._col=collection;
+window._addDoc=addDoc;
+window._setDoc=setDoc;
+window._getDoc=getDoc;
+window._doc=doc;
+window._query=query;
+window._orderBy=orderBy;
+window._limit=limit;
+window._onSnapshot=onSnapshot;
+window._serverTimestamp=serverTimestamp;
+window._getDocs=getDocs;
+window._where=where;
+window._firebaseReady=true;
+</script>
+
+<script>
+/* ════════════════════════════════════════════
+   BANCO DE PERGUNTAS — 130 questões
+   ════════════════════════════════════════════ */
+const Q=[
+{p:"P01",t:"Qual é o propósito central do processo de Assessment (P01)?",o:["Configurar o ambiente técnico do cliente","Construir visão abrangente do negócio e operação do cliente","Elaborar o cronograma de implantação","Realizar o treinamento dos usuários-chave"],a:1,e:"O Assessment constrói uma visão abrangente do negócio e operação do cliente para alimentar o P02."},
+{p:"P01",t:"Qual é o SLA da Etapa 1 — Briefing do Assessment?",o:["Até 1 dia útil após assinatura","Até 2 dias úteis após assinatura do contrato","Até 3 dias úteis após assinatura","Até 5 dias úteis após assinatura"],a:1,e:"SLA da E1 do P01: até 2 dias úteis após assinatura do contrato."},
+{p:"P01",t:"Quem conduz a reunião de Briefing (E1) do Assessment?",o:["Arquiteto e GP","CSM e AE conduzem para o Arquiteto","Consultor e Integrador","GP e cliente"],a:1,e:"CSM e AE conduzem a reunião de briefing para o Arquiteto."},
+{p:"P01",t:"O que está FORA do escopo do Assessment (P01)?",o:["Mapeamento de oportunidades","Identificação de riscos","Preenchimento da Planilha de Arquitetura","Registro do briefing"],a:2,e:"O preenchimento da Planilha de Arquitetura é feito exclusivamente no P02."},
+{p:"P01",t:"Qual ferramenta é indicada para transcrição automática na E3 do P01?",o:["ChatGPT","Fireflies.ai / Otter.ai / Teams Copilot","Grammarly","Claude Code"],a:1,e:"Fireflies.ai, Otter.ai ou Teams Copilot são indicados para transcrição da E3."},
+{p:"P01",t:"Qual é a meta de NPS/avaliação do cliente sobre o Assessment?",o:["≥ 3,0","≥ 3,5","≥ 4,0","≥ 4,5"],a:2,e:"Meta de avaliação do cliente sobre o Assessment: ≥ 4,0 (escala 1–5)."},
+{p:"P01",t:"Quantas etapas compõem o Assessment (P01)?",o:["2 etapas","3 etapas","4 etapas","5 etapas"],a:2,e:"O P01 tem 4 etapas: Briefing, Pré-Assessment, Agenda com Cliente e Consolidação."},
+{p:"P01",t:"O output do Assessment (P01) alimenta qual processo?",o:["P03 Planejamento","P02 Arquitetura","P04 Execução","P05 Qualidade"],a:1,e:"O output do P01 alimenta diretamente o P02 (Arquitetura)."},
+{p:"P01",t:"Qual é o Score mínimo de adoção pós-assessment — North Star?",o:["≥ 100 pts","≥ 120 pts","≥ 140 pts","≥ 160 pts"],a:2,e:"Meta North Star pós-assessment: ≥ 140 pontos."},
+{p:"P01",t:"Qual é o SLA da Etapa 4 — Consolidação do P01?",o:["Até 1 dia útil","Até 2 dias úteis após sessão com o cliente","Até 3 dias úteis","Até 5 dias úteis"],a:1,e:"SLA da E4 do P01: até 2 dias úteis após a sessão com o cliente."},
+{p:"P02",t:"Qual é o principal papel do processo de Arquitetura (P02)?",o:["Treinar usuários","Atuar como guardião da integridade técnica das soluções vendidas","Gerenciar cronograma","Conduzir homologação"],a:1,e:"O P02 é guardião da integridade técnica, garantindo que o que foi vendido seja viável e bem desenhado."},
+{p:"P02",t:"Qual é o SLA da Etapa 2 — Reunião com o Cliente do P02?",o:["Até 3 dias úteis após E1","Até 5 dias úteis após E1","Até 8 dias úteis após E1","Até 10 dias úteis após E1"],a:2,e:"SLA da E2 do P02: até 8 dias úteis após a conclusão da E1."},
+{p:"P02",t:"Qual ferramenta documenta a solução na Etapa 3 do P02?",o:["Google Docs","Formulário BPMN tabular","Ferramenta de Arquitetura (template Excel)","Jira Board"],a:2,e:"A Ferramenta de Arquitetura (template Excel) é usada para documentar a solução na E3."},
+{p:"P02",t:"O que a Etapa 4 — Repasse Interno do P02 produz?",o:["Cronograma aprovado","Ferramenta de Arquitetura repassada com gravação e transcript","Relatório final de assessment","Especificação BPMN"],a:1,e:"Output da E4: Ferramenta de Arquitetura repassada, gravação e transcript da reunião."},
+{p:"P02",t:"Qual é a meta de completude do levantamento na E2 do P02?",o:["≥ 70% das abas","≥ 80% das abas","≥ 90% das abas","100% das abas"],a:2,e:"Meta de completude do levantamento: ≥ 90% das abas preenchíveis."},
+{p:"P02",t:"Quais são os inputs da Etapa 1 do P02?",o:["Apenas proposta comercial","Proposta, escopo técnico, calculadora de horas e Assessment P01","Cronograma e kick-off","Formulário BPMN"],a:1,e:"Inputs da E1 do P02: proposta (AE), escopo técnico (EV), calculadora (EV) e relatório do P01."},
+{p:"P02",t:"Qual é o SLA da Etapa 3 — Documentação da Solução do P02?",o:["Até 1 dia útil após E2","Até 2 dias úteis após E2","Até 3 dias úteis após E2","Até 5 dias úteis após E2"],a:2,e:"SLA da E3 do P02: até 3 dias úteis após conclusão da última sessão de levantamento."},
+{p:"P02",t:"Qual é o SLA da Etapa 4 — Repasse Interno do P02?",o:["Até 1 dia útil após E3","Até 2 dias úteis após E3","Até 3 dias úteis após E3","Até 5 dias úteis após E3"],a:1,e:"SLA da E4 do P02: até 2 dias úteis após finalização da Documentação da Solução."},
+{p:"P02",t:"Para quem o Arquiteto repassa a Ferramenta de Arquitetura na E4?",o:["Apenas ao GP","GP, Consultor e Integrador","Apenas ao cliente","CSM e AE"],a:1,e:"O repasse é feito ao GP, Consultor e Integrador (quando necessário)."},
+{p:"P02",t:"Qual é a meta de completude das abas na Etapa 3 do P02?",o:["≥ 80%","≥ 90%","100%","≥ 70%"],a:2,e:"Meta de completude das abas na E3: 100%."},
+{p:"P02",t:"Qual é o DoR para iniciar a Etapa 1 do P02?",o:["Apenas proposta comercial recebida","Proposta, escopo técnico, calculadora e Assessment P01 acessíveis + agenda confirmada","Kick-off realizado","Card aberto no ClickUp"],a:1,e:"DoR da E1 do P02: proposta, detalhamento técnico, calculadora, Assessment P01 e agenda confirmada."},
+{p:"P02",t:"Quantas sessões de levantamento podem ocorrer na E2 do P02?",o:["Sempre 1 sessão","1 a 3 sessões conforme volume","Exatamente 2 sessões","Sem limite definido"],a:1,e:"Podem ocorrer 1 a 3 sessões por projeto, conforme o volume de processos."},
+{p:"P02",t:"Qual é a preferência para as reuniões da E2 do P02?",o:["Reuniões assíncronas","Preferência por reuniões presenciais","Sempre por e-mail","Apenas Slack"],a:1,e:"O P02 tem preferência por reuniões presenciais na E2."},
+{p:"P02",t:"Qual é a duração prevista para cada sessão de levantamento na E2 do P02?",o:["30 min – 1h","1h – 2h","2h – 4h por sessão","4h – 8h"],a:2,e:"Cada sessão de levantamento da E2 do P02 tem duração de 2h a 4h."},
+{p:"P03",t:"Quem conduz o processo de Planejamento (P03)?",o:["Consultor de Implantação","Arquiteto","Gerente de Projetos (GP)","CSM"],a:2,e:"O P03 é conduzido pelo Gerente de Projetos (GP)."},
+{p:"P03",t:"Qual é o SLA para conclusão da Etapa 1 do P03?",o:["Até 1 dia útil após SGP","Até 2 dias úteis","Até 3 dias úteis após SGP","Até 5 dias úteis"],a:2,e:"SLA da E1 do P03: até 3 dias úteis após recebimento da SGP."},
+{p:"P03",t:"Quantas etapas compõem o Planejamento (P03)?",o:["3 etapas","4 etapas","5 etapas","6 etapas"],a:2,e:"O P03 tem 5 etapas: Preparação, Revisão de Escopo, Alinhamento de Cronograma, Kick-off e Acompanhamento."},
+{p:"P03",t:"Qual é a meta para kick-off realizado dentro do prazo no P03?",o:["≥ 70%","≥ 80%","≥ 90%","100%"],a:2,e:"Meta do P03: ≥ 90% dos projetos com kick-off em até 1 dia útil após aprovação do cronograma."},
+{p:"P03",t:"Com que frequência o status report é enviado durante o onboarding?",o:["Diariamente","Semanalmente","Quinzenalmente","Mensalmente"],a:1,e:"Durante o onboarding, o status report é semanal; passa a quinzenal nas fases seguintes."},
+{p:"P03",t:"Qual é o limite de ciclos no cronograma de fases do P03?",o:["30 dias","60 dias","90 dias","120 dias"],a:2,e:"O cronograma deve ter ciclos de até 90 dias com 5 a 10 atividades por fase."},
+{p:"P03",t:"O que desencadeia comitê sob demanda no P03?",o:["Pedido do cliente","Desvio > 10%, N2 crítica ou sinalização de insatisfação","Falta de status report","Término de fase"],a:1,e:"Comitê sob demanda: desvio > 10%, N2 crítica ou sinalização de insatisfação do sponsor."},
+{p:"P03",t:"Qual é a meta de status reports enviados no prazo no P03?",o:["≥ 70%","≥ 80%","≥ 90%","100%"],a:2,e:"Meta do P03: ≥ 90% dos status reports enviados dentro da cadência acordada."},
+{p:"P03",t:"Qual é o SLA para o primeiro status report após o kick-off?",o:["Até 1 dia útil","Até 3 dias úteis","Até 5 dias úteis","Até 7 dias úteis"],a:2,e:"Primeiro status report: até 5 dias úteis após o kick-off."},
+{p:"P03",t:"O que é a SGP no contexto do P03?",o:["Sistema de Gestão de Projetos","Solicitação de Abertura de Projeto","Scorecard Geral de Performance","Sequência de Governança de Processos"],a:1,e:"SGP = Solicitação de Abertura de Projeto, que inicia o processo P03."},
+{p:"P03",t:"Qual é o SLA da Etapa 3 — Alinhamento de Cronograma do P03?",o:["Envio em até 1 dia útil após E2; aprovação em até 3 dias úteis","Envio em até 3 dias; aprovação em até 5 dias","Envio imediato; aprovação em até 7 dias","Apenas 1 dia útil para tudo"],a:0,e:"SLA da E3: envio ao cliente até 1 dia útil após E2; aprovação em até 3 dias úteis após envio."},
+{p:"P03",t:"Qual é o output da Etapa 2 do P03?",o:["Cronograma aprovado","Escopo revisado, pré-requisitos e dependências documentados","Kick-off realizado","Status report enviado"],a:1,e:"Output da E2: escopo revisado, pré-requisitos e dependências documentados no planejamento."},
+{p:"P03",t:"Qual é a meta de % de projetos com cronograma aprovado antes da execução?",o:["≥ 80%","≥ 90%","100%","≥ 70%"],a:2,e:"Meta do P03: 100% dos projetos com cronograma aprovado antes do início da execução."},
+{p:"P03",t:"Qual é a cadência padrão do comitê no P03?",o:["Semanal","Quinzenal","Mensal","Sob demanda apenas"],a:1,e:"A cadência padrão do comitê no P03 é quinzenal (ou sob demanda conforme gatilhos)."},
+{p:"P03",t:"O que é registrado no DoD da Etapa 4 — Kick-off do P03?",o:["BPMN preenchido","Kick-off realizado, cadência de status report definida, e-mail de formalização enviado e ata no ClickUp","Ferramenta de Arquitetura entregue","Homologação concluída"],a:1,e:"DoD da E4: kick-off realizado, cadência definida, e-mail de formalização enviado e ata no ClickUp."},
+{p:"P04",t:"Quais são as duas frentes do processo de Execução e Configuração (P04)?",o:["Treinamento e Homologação","Especificação e Configuração/Execução","Planejamento e Monitoramento","Auditoria e Validação"],a:1,e:"O P04 tem duas frentes: Especificação (levantamento) e Configuração/Execução (construção do ETL)."},
+{p:"P04",t:"Qual é o output central da Etapa 2 — Especificação do P04?",o:["Manual Operacional","Relatório de Assessment","Formulário BPMN tabular preenchido","Ferramenta de Arquitetura"],a:2,e:"Output da E2: Formulário BPMN tabular preenchido e salvo no diretório do cliente."},
+{p:"P04",t:"Qual é a estimativa de esforço para a E3 — Configuração do P04?",o:["1 a 4 horas","4 a 16 horas úteis por processo","16 a 32 horas","Mais de 32 horas"],a:1,e:"Esforço da E3 do P04: 4 a 16 horas úteis por processo, conforme complexidade."},
+{p:"P04",t:"O que o cliente envia antes da reunião de especificação (E2) do P04?",o:["Cronograma aprovado","3 competências de dados sem manipulação","Manual do ERP","Relatório financeiro"],a:1,e:"O cliente deve enviar 3 competências de dados sem manipulação via tarefa no Dattos."},
+{p:"P04",t:"Qual é o SLA da Etapa 1 — Pré-Agenda do P04?",o:["Até 30 min","Até 1 dia útil após designação do AD","Até 2 dias úteis","Até 3 dias úteis"],a:1,e:"SLA da E1 do P04: até 1 dia útil após designação do AD pelo GP."},
+{p:"P04",t:"Onde deve ser salvo o BPMN após preenchimento no P04?",o:["Google Drive raiz","Pasta 0.ESPECIFICACAO do diretório do cliente","ClickUp","Slack do projeto"],a:1,e:"O BPMN deve ser salvo na pasta 0.ESPECIFICACAO do diretório do cliente no Google Drive."},
+{p:"P04",t:"Qual é a meta de taxa de retrabalho na especificação (E2) do P04?",o:["≤ 5%","≤ 10%","≤ 15%","≤ 20%"],a:1,e:"Meta de retrabalho na especificação do P04: ≤ 10%."},
+{p:"P04",t:"Qual é o SLA da E3 — Configuração do P04?",o:["Até 1 dia útil após BPMN","Até 3 dias úteis após conclusão do BPMN","Até 5 dias úteis","Até 7 dias úteis"],a:1,e:"SLA da E3 do P04: até 3 dias úteis após conclusão do BPMN."},
+{p:"P04",t:"Qual é o Performer da Etapa 1 do P04?",o:["GP","Arquiteto","AD (Analista de Dados)","CSM"],a:2,e:"O AD (Analista de Dados) é o Performer da E1 do P04."},
+{p:"P04",t:"O que é o Formulário BPMN no contexto do P04?",o:["Um diagrama de fluxo de caixa","Template tabular que formaliza os requisitos da especificação","Um checklist de homologação","Um relatório de auditoria"],a:1,e:"O Formulário BPMN é um template tabular (Google Sheets) que formaliza requisitos, regras e fontes de dados."},
+{p:"P04",t:"Qual é a duração prevista para a E2 — Especificação de Requisitos do P04?",o:["30 min a 1h","1h a 2h","2h a 4h por processo","4h a 8h"],a:2,e:"A E2 do P04 tem duração de 2h a 4h por processo (pode ser dividida em blocos de 2h)."},
+{p:"P04",t:"Qual é a meta de retrabalho na E3 — Configuração do P04?",o:["Zero retrabalho","≤ 3 correções por processo","≤ 5 correções","Sem meta definida"],a:1,e:"Meta de retrabalho na E3 do P04: ≤ 3 correções por processo configurado."},
+{p:"P04",t:"O que o AD verifica na Etapa 1 — Pré-Agenda do P04?",o:["Resultados da homologação","Escopo, solicita fontes ao cliente e envia convite de reunião","Status do go-live","Feedbacks do cliente"],a:1,e:"Na E1, o AD analisa o escopo, solicita fontes de dados ao cliente e envia convite de reunião de requisitos."},
+{p:"P04",t:"Para quem o AD entrega os outputs da E2 do P04?",o:["Cliente","AD (para E3), Arquiteto (auditoria) e GP (visibilidade)","CSM e Suporte","AE e EV"],a:1,e:"Os outputs da E2 vão para: AD (E3), Arquiteto (auditoria técnica) e GP (visibilidade de progresso)."},
+{p:"P05",t:"Qual etapa é obrigatória ANTES da homologação com o cliente no P05?",o:["Validação pelo GP","Validação técnica pelo Arquiteto","Aprovação pelo CSM","Revisão pelo Integrador"],a:1,e:"Antes da homologação é mandatória a validação técnica pelo Arquiteto — 'filtro de qualidade'."},
+{p:"P05",t:"Qual é a meta do Scorecard de homologação na E3 do P05?",o:["≥ 70%","≥ 80%","≥ 90%","100%"],a:2,e:"Meta do Scorecard de homologação: ≥ 90%."},
+{p:"P05",t:"O que acontece se a configuração for reprovada na auditoria (E1) do P05?",o:["Processo encerrado","Card retorna ao status de Configuração (P04-E3) para correção","Cliente é notificado diretamente","GP decide se avança"],a:1,e:"Se reprovado, o card retorna ao P04-E3 para correção pelo Consultor e nova auditoria."},
+{p:"P05",t:"Qual é o SLA para formalização após a homologação (E4) do P05?",o:["Até 4 horas","Até 12 horas","Até 24 horas","Até 2 dias úteis"],a:2,e:"Formalização da E4 do P05: até 24 horas após a reunião de homologação."},
+{p:"P05",t:"Com quantos períodos é feita a conferência de dados na E1 do P05?",o:["1 período","2 períodos","Mínimo 3 períodos","Mínimo 5 períodos"],a:2,e:"A auditoria da E1 exige conferência com dados reais do cliente em mínimo 3 períodos distintos."},
+{p:"P05",t:"Qual é o SLA da Etapa 1 — Auditoria do P05?",o:["1 dia útil","2 dias úteis a partir da liberação pelo consultor","3 dias úteis","5 dias úteis"],a:1,e:"SLA da E1 do P05: 2 dias úteis a partir do momento que o consultor libera para o arquiteto."},
+{p:"P05",t:"Qual é a meta de % de homologações sem reagendamento no P05?",o:["≥ 60%","≥ 70%","≥ 80%","≥ 90%"],a:2,e:"Meta do P05: ≥ 80% de homologações sem necessidade de reagendamento."},
+{p:"P05",t:"Qual é a meta de NPS da implantação na E4 do P05?",o:["≥ 3,0","≥ 3,5","≥ 4,0","≥ 4,5"],a:2,e:"Meta de NPS da implantação (E4 do P05): ≥ 4,0."},
+{p:"P05",t:"O que é o FTY (First Time Yield) no contexto do P05?",o:["% de clientes que aprovam o produto","% de configurações aprovadas sem retorno ao consultor","Tempo médio de auditoria","Nota do scorecard"],a:1,e:"FTY = % de configurações aprovadas na auditoria sem precisar retornar ao consultor."},
+{p:"P05",t:"Qual é o SLA da E3 — Treinamento e Homologação do P05?",o:["Até 1 dia útil após E2","Até 2 dias úteis após E2","Até 3 dias úteis após E2","Até 5 dias úteis após E2"],a:2,e:"SLA da E3 do P05: até 3 dias úteis após a E2."},
+{p:"P05",t:"Quem é o Performer da Etapa 1 — Auditoria do P05?",o:["Consultor","Arquiteto","GP","CSM"],a:1,e:"O Arquiteto é o Performer da E1 do P05 (auditoria e validação de configuração)."},
+{p:"P05",t:"O que deve ser salvo no Drive ao final da E4 do P05?",o:["Apenas a gravação","Arquivo de homologação (prints/evidências), arquivo .xdtt e especificação final","Apenas o e-mail de conclusão","Relatório de assessment"],a:1,e:"No Drive devem ser salvos: arquivo de homologação, arquivo .xdtt e especificação final."},
+{p:"P05",t:"Qual é o SLA de agendamento da homologação após aprovação da E1 no P05?",o:["Até 1 dia útil","Até 2 dias úteis","Até 3 dias úteis","Até 5 dias úteis"],a:1,e:"SLA da E2 do P05: agendamento em até 2 dias úteis após confirmação de aprovação da E1."},
+{p:"P05",t:"Quem é o Performer da E3 — Treinamento e Homologação do P05?",o:["Arquiteto","GP","Consultor de Implantação","CSM"],a:2,e:"O Consultor de Implantação é o Performer da E3 do P05."},
+{p:"P06",t:"Em qual fase do projeto ocorre a Operação Assistida (P06)?",o:["Durante o planejamento","Após o Assessment","Na fase de Go-live, após Homologação","Antes do kick-off"],a:2,e:"A Operação Assistida ocorre na fase de Go-live, após a conclusão da Homologação (P05)."},
+{p:"P06",t:"O que é registrado como output da Etapa 1 do P06?",o:["Manual Operacional","Decisão GO/NO-GO com pendências atribuídas","Ata de reunião","Cronograma revisado"],a:1,e:"Output da E1: decisão GO/NO-GO registrada no card, com pendências atribuídas se NO-GO."},
+{p:"P06",t:"Qual é o SLA da Etapa 3 — Consolidação do P06?",o:["Até 4 horas após sessão","Até 1 dia útil após E2","Até 2 dias úteis após E2","Até 3 dias úteis"],a:1,e:"SLA da E3 do P06: até 1 dia útil após a conclusão da E2."},
+{p:"P06",t:"O que está FORA do escopo da Operação Assistida (P06)?",o:["Validação com dados reais","Aplicação de ajustes finos","Implementação de novas demandas fora do escopo","Registro de pendências"],a:2,e:"Implementação de novas demandas fora do escopo homologado está fora do P06."},
+{p:"P06",t:"Qual é o SLA da Etapa 1 — Validação de Prontidão do P06?",o:["Até 4h antes","Até 1 dia útil antes da agenda","Até 2 dias úteis antes","No mesmo dia"],a:1,e:"SLA da E1 do P06: até 1 dia útil antes da agenda de operação assistida."},
+{p:"P06",t:"Qual é a meta de duração da sessão de Operação Assistida por processo?",o:["≤ 1h","≤ 2h por processo","≤ 4h","Sem limite"],a:1,e:"Meta de duração da sessão de P06: ≤ 2h por processo."},
+{p:"P06",t:"Qual deve ser o conteúdo mínimo do Manual Operacional na E3 do P06?",o:["Apenas passo a passo","Processo, objetivo, periodicidade, automações, integrações, passo a passo com prints, canais e FAQ","Apenas prints das telas","Ata e pendências"],a:1,e:"O Manual Operacional deve ter: processo, objetivo, periodicidade, automações, integrações, passo a passo com prints, canais e FAQ."},
+{p:"P06",t:"Qual é a meta de % de sessões com evidência completa no P06?",o:["≥ 80%","≥ 90%","100%","≥ 70%"],a:2,e:"Meta do P06: 100% das sessões com evidência completa."},
+{p:"P06",t:"Quem é o Performer principal da E2 — Execução da Operação Assistida?",o:["GP","Arquiteto","SN (orienta e valida)","CSM"],a:2,e:"O SN (consultor sênior) orienta e valida a execução pelo cliente durante a E2 do P06."},
+{p:"P06",t:"O que é o GO/NO-GO na E1 do P06?",o:["Uma votação com o cliente","Uma decisão formal de prosseguir ou não com a sessão, baseada no checklist de prontidão","Um e-mail de aprovação","Uma nota de avaliação"],a:1,e:"O GO/NO-GO é uma decisão formal registrada no card após checar o DoR da E1 do P06."},
+{p:"P06",t:"Qual ferramenta de IA é usada na E2 do P06 para sumarização?",o:["Grammarly","Claude (sumarização e classificação da transcrição)","ChatGPT","Teams Copilot"],a:1,e:"Claude é indicado para sumarização e classificação da transcrição da E2 do P06."},
+{p:"P06",t:"Qual é a meta de % de sessões com reexecução por falha de acesso/dados?",o:["≤ 5%","≤ 10%","≤ 15%","≤ 20%"],a:1,e:"Meta do P06: ≤ 10% de sessões com reexecução por falha de acesso ou dados."},
+{p:"P06",t:"Qual é o SLA da E2 — Execução da Operação Assistida do P06?",o:["No mesmo dia do GO","Até 1 dia útil após o GO da E1","Até 2 dias úteis","Até 3 dias úteis"],a:1,e:"SLA da E2 do P06: sessão realizada em até 1 dia útil após o GO da E1."},
+{p:"P06",t:"O P06 ocorre em qual parte da jornada do cliente?",o:["Pré-venda","Onboarding inicial","Fase de Go-live, após homologação","Pós-suporte"],a:2,e:"O P06 ocorre na fase de Go-live, após a conclusão da homologação (P05)."},
+{p:"P07",t:"Quando ocorre o handover no processo P07?",o:["Após cada processo homologado","Uma vez ao final de uma fase, após conclusão do P06","No início do projeto","Mensalmente"],a:1,e:"O handover ocorre uma vez ao final de uma fase, após o P06 de todos os processos daquela fase."},
+{p:"P07",t:"Qual é a meta de TTFV (Time to First Value) no P07?",o:["< 2 dias úteis","< 5 dias úteis após Go-live","< 10 dias úteis","< 15 dias úteis"],a:1,e:"TTFV meta: < 5 dias úteis entre Go-live e primeira execução autônoma do cliente com sucesso."},
+{p:"P07",t:"Qual é o SLA da Etapa 1 — Preparação do P07?",o:["Até 1 dia útil","Até 2 dias úteis após encerramento do P06","Até 3 dias úteis","Até 5 dias úteis"],a:1,e:"SLA da E1 do P07: até 2 dias úteis após encerramento do P06 do último processo da fase."},
+{p:"P07",t:"Quem conduz a reunião de Handover e Go-live (E2 do P07)?",o:["Consultor","CSM","GP conduz com apoio do Consultor","Arquiteto"],a:2,e:"O GP conduz e apresenta; o Consultor apoia nas dúvidas técnicas."},
+{p:"P07",t:"Qual é o SLA da Etapa 3 — Consolidação Pós-Handover do P07?",o:["Até 2 dias úteis","Até 5 dias úteis","Até 10 dias úteis após go-live","Até 15 dias úteis"],a:2,e:"SLA da E3 do P07: até 10 dias úteis após o go-live."},
+{p:"P07",t:"Qual é o critério de bloqueio do handover no P07?",o:["Cliente não confirmou presença","Checklist incompleto ou bugs impeditivos no pacote","Falta de gravação","Ausência do CSM"],a:1,e:"Critério de bloqueio: checklist incompleto ou bugs impeditivos — card retorna ao consultor."},
+{p:"P07",t:"Quem é o principal receptor do handover no P07?",o:["CSM","GP","Suporte","Arquiteto"],a:2,e:"O Suporte é o principal receptor do handover. CS participa como espectador opcional."},
+{p:"P07",t:"Qual é a meta de % de handovers sem retrabalho no P07?",o:["≥ 70%","≥ 75%","≥ 85%","≥ 95%"],a:2,e:"Meta do P07: ≥ 85% de handovers concluídos sem retrabalho."},
+{p:"P07",t:"Com que frequência o handover é realizado?",o:["A cada processo entregue","Uma vez por fase","Uma vez por mês","No final de todo o projeto"],a:1,e:"O handover é realizado uma vez por fase (não por processo individual)."},
+{p:"P07",t:"Qual é a duração prevista para a reunião de Go-live (E2) do P07?",o:["30 min","30 min – 1h","1h – 2h","2h – 4h"],a:2,e:"Duração da reunião de Go-live (E2): 1h a 2h."},
+{p:"P07",t:"O que deve estar completo para o Suporte assumir no P07?",o:["Apenas cronograma","Material completo e sem pendências (critério de bloqueio)","Apenas gravação da reunião","Aprovação do cliente"],a:1,e:"O Suporte assume somente com material completo e sem pendências — critério de bloqueio do P07."},
+{p:"P07",t:"Qual é a meta de tempo entre conclusão da E1 e realização do handover no P07?",o:["≤ 1 dia útil","≤ 2 dias úteis","≤ 3 dias úteis","≤ 5 dias úteis"],a:1,e:"Meta do P07: tempo entre E1 e realização do handover ≤ 2 dias úteis."},
+{p:"P07",t:"Qual canal é usado para registro e notificação no P07?",o:["Apenas e-mail","Comentários no card ClickUp + canal interno do cliente","Apenas Slack","Apenas Jira"],a:1,e:"Canal do P07: comentários no card ClickUp + notificação no canal interno do cliente."},
+{p:"P07",t:"O que é registrado no DoD da E3 — Consolidação Pós-Handover do P07?",o:["Apenas TTFV","Sistemas atualizados, feedback inicial, lições aprendidas e data da Primeira Conciliação Real registrada","Apenas gravação da reunião","Apenas NPS do cliente"],a:1,e:"DoD da E3: sistemas atualizados, feedback inicial, lições aprendidas e registro da data da Primeira Conciliação Real."},
+{p:"P02",t:"Qual processo utiliza a Ferramenta de Arquitetura como input principal?",o:["P01","P04","P03","P06"],a:2,e:"O P03 (Planejamento) usa a Ferramenta de Arquitetura como base para o plano do projeto."},
+{p:"P03",t:"Qual processo inicia formalmente após o kick-off (E4) do P03?",o:["P01","P02","P04","P07"],a:2,e:"O P04 (Execução e Configuração) inicia após o kick-off do P03."},
+{p:"P04",t:"Após a configuração (E3 do P04), qual processo recebe o card para auditoria?",o:["P03","P06","P05","P07"],a:2,e:"Após a E3 do P04, o card vai para a E1 do P05 — Auditoria e Validação de Configuração."},
+{p:"P05",t:"Após a homologação (P05), qual processo é iniciado?",o:["P03","P04","P06","P07"],a:2,e:"Após a homologação (P05), inicia-se a Operação Assistida (P06)."},
+{p:"P06",t:"Após a Operação Assistida (P06), qual processo é ativado?",o:["P04","P05","P03","P07"],a:3,e:"Após o P06, inicia-se o P07 — Go-live e Handover para Suporte."},
+{p:"P07",t:"Qual é o processo final do ciclo de adoção do cliente Dattos?",o:["P05","P06","P04","P07"],a:3,e:"O P07 (Go-live e Handover) é o processo final do ciclo de adoção do cliente Dattos."},
+{p:"P03",t:"Qual é o documento que inicia o processo P03?",o:["Ferramenta de Arquitetura","Formulário BPMN","SGP — Solicitação de Abertura de Projeto","Relatório de Assessment"],a:2,e:"O P03 é iniciado a partir da SGP (Solicitação de Abertura de Projeto)."},
+{p:"P05",t:"Qual processo fornece a configuração que o P05 vai auditar?",o:["P03","P06","P04","P02"],a:2,e:"O P04 (Execução e Configuração) fornece a configuração que o P05 vai auditar."},
+{p:"P02",t:"Qual processo alimenta o P02 com o contexto do cliente antes da reunião técnica?",o:["P03","P05","P01","P06"],a:2,e:"O P01 (Assessment) alimenta o P02 com o Relatório Final (versão interna) que contextualiza o cliente."},
+{p:"P02",t:"Qual é o gatilho para o agente de IA gerar o briefing pré-reunião no P02?",o:["Kick-off realizado","Chegada dos inputs no Google Drive ou ClickUp","Assinatura do contrato","Homologação concluída"],a:1,e:"O gatilho é a chegada dos inputs (proposta, escopo, calculadora) no Google Drive ou ClickUp."},
+{p:"P02",t:"Qual é o objetivo do processo de Arquitetura (P02) em relação ao escopo vendido?",o:["Aumentar o escopo contratado","Revisar e validar que o escopo vendido é técnicamente viável e bem desenhado","Redefinir o escopo com o cliente","Substituir o Assessment"],a:1,e:"O P02 revisa e valida o escopo vendido, garantindo que seja viável e entregue com qualidade, evitando retrabalho."},
+{p:"P02",t:"Quais atividades estão FORA do escopo do P02 mas são responsabilidade do time de Arquitetura?",o:["Reunião com o cliente","Capacitação de novos colaboradores, treinamento de equipes e atualização de manuais","Preenchimento da Ferramenta de Arquitetura","Repasse interno para o GP"],a:1,e:"Capacitação de novos colaboradores, treinamento de equipes e atualização de manuais estão fora do escopo do P02, mas são responsabilidade do time de Arquitetura."},
+{p:"P03",t:"Qual ferramenta o agente de IA usa para gerar ata automática do kick-off no P03?",o:["Claude","Fireflies.ai / Otter.ai / Triple Session","Grammarly","GitHub Copilot"],a:1,e:"Fireflies.ai, Otter.ai ou Triple Session geram a ata automática do kick-off no P03."},
+{p:"P04",t:"Qual é o ganho esperado do agente de IA na E2 do P04?",o:["Eliminar a reunião com o cliente","Sugerir preenchimento do BPMN, identificar gaps e gerar rascunho das regras de batimento","Substituir o AD","Automatizar toda a configuração do ETL"],a:1,e:"O agente de IA na E2 do P04 sugere preenchimento do BPMN, identifica gaps e gera rascunho das regras de batimento."},
+{p:"P05",t:"Qual ferramenta de IA é indicada na E3 do P05 para geração de ata?",o:["Grammarly","Triple Session + Claude","ChatGPT","GitHub Copilot"],a:1,e:"Triple Session + Claude são indicados para geração de resumo e ata de pendências via transcrição na E3 do P05."},
+{p:"P06",t:"Qual é o ganho esperado do uso de IA na E2 do P06?",o:["Substituir o consultor","Padronizar documentação e acelerar a E3 em até 70% do tempo de consolidação manual","Automatizar o go-live","Eliminar a necessidade de gravação"],a:1,e:"O uso de IA na E2 do P06 padroniza a documentação e acelera a E3 em até 70% do tempo manual."},
+{p:"P07",t:"Qual é a aplicação de IA na E1 do P07?",o:["Substituir a reunião de handover","Checagem automática de completude do pacote e sumarização dos outputs do P06","Aprovar o go-live","Criar o cronograma de fase"],a:1,e:"Na E1 do P07, a IA faz checagem automática de completude do pacote e sumariza os outputs do P06."},
+{p:"P03",t:"Qual é a meta de desvio do cronograma por fase no P03?",o:["≤ 5%","≤ 10%","≤ 15%","≤ 20%"],a:2,e:"Meta de variação do cronograma no P03: ≤ 15% de desvio por fase (planejado vs. realizado)."},
+{p:"P03",t:"Qual é o SLA para agendamento do kick-off após aprovação do cronograma no P03?",o:["No mesmo dia","Até 1 dia útil após aprovação","Até 2 dias úteis após aprovação","Até 3 dias úteis após aprovação"],a:1,e:"SLA do P03: agendamento do kick-off em até 1 dia útil após aprovação do cronograma (E3)."},
+{p:"P03",t:"Qual é a variação máxima tolerada no cronograma por fase no P03?",o:["≤ 5% de desvio","≤ 10% de desvio","≤ 15% de desvio","≤ 20% de desvio"],a:2,e:"Meta do P03: variação do cronograma ≤ 15% por fase (planejado vs. realizado)."},
+{p:"P04",t:"Qual é a meta de % de fontes recebidas antes da reunião de especificação no P04?",o:["≥ 80%","≥ 90%","100%","≥ 70%"],a:2,e:"Meta do P04: 100% das fontes recebidas antes da reunião de especificação."},
+{p:"P04",t:"Na E1 do P04, o AD envia ao cliente sugestões de datas para reunião. Quantas opções mínimas deve oferecer?",o:["1 opção","2 opções","Ao menos 3 sugestões de data/horário","5 opções"],a:2,e:"Na E1 do P04, o AD encaminha e-mail com ao menos 3 sugestões de data/horário para a reunião de requisitos."},
+{p:"P04",t:"O que é o ETL no contexto do P04?",o:["Uma metodologia de assessment","O processo de Extração, Transformação e Carga dos dados na plataforma","Um tipo de relatório financeiro","Uma ferramenta de homologação"],a:1,e:"ETL = Extract, Transform, Load — o mapa de extração, transformação e carga configurado na plataforma Dattos."},
+{p:"P04",t:"Qual é o ambiente que o AD precisa configurar antes da reunião de especificação (E1) do P04?",o:["Ambiente de produção do cliente","Usuários, perfis e pastas no ambiente Dattos do cliente","Servidor de integração","Banco de dados externo"],a:1,e:"Na E1, o AD deve configurar o ambiente Dattos do cliente com usuários, perfis e pastas antes da reunião de especificação."},
+{p:"P05",t:"Qual é a métrica de lead time da auditoria na E1 do P05?",o:["Tempo entre assinatura e briefing","Tempo entre envio do consultor e parecer do arquiteto","Tempo de homologação","TTFV"],a:1,e:"Lead Time de Auditoria: tempo entre o envio do consultor e o parecer do arquiteto (meta ≤ 2 dias úteis)."},
+{p:"P05",t:"O que caracteriza uma mudança de escopo no contexto da Homologação (P05)?",o:["Ajuste de regras simples","Criação de novos requisitos, alterações relevantes não previstas ou novas customizações","Correção de erros de configuração","Reexecução com novos dados"],a:1,e:"Mudança de escopo no P05 = criação de novos requisitos, alterações relevantes não previstas ou novas customizações não especificadas. Devem ser tratadas como demanda à parte."},
+{p:"P05",t:"Como o P05 funciona como filtro de qualidade antes da homologação com o cliente?",o:["O GP aprova manualmente cada entrega","A auditoria técnica do Arquiteto valida que a configuração está íntegra antes do cliente testar","O cliente faz uma pré-homologação","O CSM valida os resultados"],a:1,e:"A E1 do P05 é uma auditoria técnica do Arquiteto que valida a integridade da configuração antes de avançar para o teste de negócio com o cliente."},
+{p:"P06",t:"O que significa um lead time de prontidão ≤ 1 dia útil no P06?",o:["O cliente aprova a solução em 1 dia","O checklist de GO/NO-GO é concluído até D-1 da sessão","A reunião dura menos de 1 dia","O Manual Operacional é entregue em 1 dia"],a:1,e:"Lead time de prontidão ≤ 1 dia útil significa completar o checklist GO/NO-GO até D-1 da operação assistida."},
+{p:"P06",t:"Qual é a diferença entre ajuste fino e item fora do escopo na Operação Assistida (P06)?",o:["Não há diferença, são sinônimos","Ajuste fino é uma pequena correção dentro do escopo; fora do escopo é algo não previsto que exige novo ciclo","Ajuste fino só pode ser feito pelo Arquiteto","Fora do escopo é sempre aprovado automaticamente"],a:1,e:"Ajuste fino = pequena correção dentro do escopo homologado. Fora do escopo = demanda não prevista que exige novo ciclo (ex: novo processo, reespecificação)."},
+{p:"P06",t:"O que acontece com os itens classificados como fora do escopo durante a Operação Assistida (P06)?",o:["São implementados imediatamente","São ignorados","São registrados, classificados e encaminhados formalmente ao CS para abertura de demanda no processo correspondente","São cancelados definitivamente"],a:2,e:"Itens fora do escopo são registrados, classificados e encaminhados formalmente ao CS para abertura de demanda no processo correspondente."},
+{p:"P07",t:"O que mede o TTFV no P07?",o:["Tempo de duração do handover","Dias entre Go-live e primeira execução autônoma do cliente com sucesso","Tempo de preparação do pacote","Duração da reunião de go-live"],a:1,e:"TTFV = dias entre o Go-live e a primeira execução autônoma do cliente com sucesso (meta < 5 dias úteis)."},
+{p:"P07",t:"Qual é o papel do CS durante a reunião de Go-live e Handover (E2) do P07?",o:["Conduz a reunião","Apoia nas dúvidas técnicas","Participa como espectador opcional","Assina o aceite formal"],a:2,e:"O CS participa da reunião de Go-live (E2 do P07) como espectador opcional — o GP conduz e o Consultor apoia nas dúvidas técnicas."},
+{p:"P07",t:"O que é a Primeira Conciliação Real com Sucesso no contexto do P07?",o:["A primeira reunião de planejamento do projeto","A primeira execução autônoma do cliente com sucesso após o go-live, registrada como marco no sistema","O primeiro status report enviado","A primeira homologação aprovada"],a:1,e:"A Primeira Conciliação Real com Sucesso é o marco registrado no sistema de gestão que indica que o cliente executou o processo de forma autônoma após o go-live — base do TTFV."}
+];
+
+const PROC_NAMES={P01:"Assessment",P02:"Arquitetura",P03:"Planejamento",P04:"Execução",P05:"Qualidade",P06:"Op. Assistida",P07:"Go-live"};
+const ADMIN_PASS="dattos2026";
+const APPROVAL_ROUNDS=3;
+const APPROVAL_MIN_PCT=80;
+const SQUADS=["Squad A","Squad B","Squad C"];
+
+/* ── Estado ── */
+let S={filter:"all",questions:[],idx:0,score:0,correct:0,streak:0,maxStreak:0,times:[],timerInterval:null,timeLeft:20,tStart:0,answered:false,bd:{},answers:[]};
+let currentUser=null; // {login, name, email, squad}
+let lbUnsub=null, adminUnsub=null, adminFilterMode="all", adminSquadFilter="all", lbTab="individual";
+
+/* ── Helpers ── */
+function shuffle(a){const b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function initials(n){return(n||"?").trim().split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();}
+function pctColor(p){return p>=80?"var(--green)":p>=50?"#EF9F27":"var(--red)";}
+function pctClass(p){return p>=80?"b-ok":p>=50?"b-mid":p<30?"b-bad":"b-low";}
+function pctFillClass(p){return p>=80?"fill-ok":p>=50?"fill-mid":"fill-low";}
+function fmtTime(s){if(s==null||s==="—")return"—";const sec=parseInt(s)||0,m=Math.floor(sec/60),ss=sec%60;return"00:"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0");}
+function fmtDate(ts){return ts?new Date(ts.toDate()).toLocaleString("pt-BR"):"—";}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(id==="leaderboard")subscribeLB();
+  else if(lbUnsub){lbUnsub();lbUnsub=null;}
+  if(id!=="admin"&&adminUnsub){adminUnsub();adminUnsub=null;}
+}
+
+function setFilter(f,el){S.filter=f;document.querySelectorAll(".pill").forEach(p=>p.classList.remove("active"));el.classList.add("active");}
+
+/* ── Topbar user badge ── */
+function renderTopbarUser(){
+  if(!currentUser){document.getElementById("topbar-user").style.display="none";return;}
+  document.getElementById("topbar-user").style.display="flex";
+  document.getElementById("topbar-user").innerHTML=`
+    <div class="user-badge">
+      <div class="user-avatar">${initials(currentUser.name)}</div>
+      <div class="user-info">
+        <div class="user-name">${esc(currentUser.name)}</div>
+        <div class="user-squad">${esc(currentUser.squad)}</div>
+      </div>
+    </div>`;
+}
+
+function renderHomeUserInfo(){
+  if(!currentUser){document.getElementById("home-user-info").innerHTML="";return;}
+  document.getElementById("home-user-info").innerHTML=`
+    <div style="display:inline-flex;align-items:center;gap:8px;background:var(--purple-l);border-radius:var(--rs);padding:8px 16px;margin-bottom:.5rem">
+      <div class="user-avatar" style="width:32px;height:32px;font-size:12px">${initials(currentUser.name)}</div>
+      <div style="text-align:left">
+        <div style="font-size:14px;font-weight:600;color:var(--purple-d)">${esc(currentUser.name)}</div>
+        <div style="font-size:12px;color:var(--muted)">Squad: ${esc(currentUser.squad)}</div>
+      </div>
+    </div>`;
+}
+
+/* ══ AUTH ══ */
+async function doRegister(){
+  const name=document.getElementById("reg-name").value.trim();
+  const login=document.getElementById("reg-login").value.trim().toLowerCase().replace(/\s/g,"");
+  const email=document.getElementById("reg-email").value.trim();
+  const squad=document.getElementById("reg-squad").value;
+  const pass=document.getElementById("reg-pass").value;
+  const err=document.getElementById("reg-err");
+  err.style.display="none";
+  if(!name||!login||!email||!squad||!pass){err.textContent="Preencha todos os campos obrigatórios.";err.style.display="block";return;}
+  if(pass.length<4){err.textContent="A senha precisa ter ao menos 4 caracteres.";err.style.display="block";return;}
+  if(!window._firebaseReady){err.textContent="Conexão com banco não disponível.";err.style.display="block";return;}
+  try{
+    const ref=window._doc(window._db,"users",login);
+    const snap=await window._getDoc(ref);
+    if(snap.exists()){err.textContent="Este login já está em uso. Escolha outro.";err.style.display="block";return;}
+    await window._setDoc(ref,{name,login,email,squad,pass,createdAt:window._serverTimestamp()});
+    currentUser={login,name,email,squad};
+    sessionStorage.setItem("quiz_user",JSON.stringify(currentUser));
+    renderTopbarUser();renderHomeUserInfo();
+    showScreen("home");
+  }catch(e){console.error(e);err.textContent="Erro ao criar conta. Tente novamente.";err.style.display="block";}
+}
+
+async function doLogin(){
+  const login=document.getElementById("login-user").value.trim().toLowerCase();
+  const pass=document.getElementById("login-pass").value;
+  const err=document.getElementById("login-err");
+  err.style.display="none";
+  if(!login||!pass){err.style.display="block";return;}
+  if(!window._firebaseReady){err.textContent="Conexão não disponível.";err.style.display="block";return;}
+  try{
+    const snap=await window._getDoc(window._doc(window._db,"users",login));
+    if(!snap.exists()||snap.data().pass!==pass){err.style.display="block";return;}
+    const d=snap.data();
+    currentUser={login:d.login,name:d.name,email:d.email,squad:d.squad};
+    sessionStorage.setItem("quiz_user",JSON.stringify(currentUser));
+    renderTopbarUser();renderHomeUserInfo();
+    showScreen("home");
+  }catch(e){console.error(e);err.style.display="block";}
+}
+
+function doLogout(){
+  currentUser=null;
+  sessionStorage.removeItem("quiz_user");
+  renderTopbarUser();
+  showScreen("auth");
+}
+
+/* ══ QUIZ ══ */
+function startQuiz(){
+  if(!currentUser){showScreen("auth");return;}
+  let pool=S.filter==="all"?Q:Q.filter(q=>q.p===S.filter);
+  S.questions=shuffle(pool).slice(0,20);
+  S.idx=0;S.score=0;S.correct=0;S.streak=0;S.maxStreak=0;S.times=[];S.bd={};S.answers=[];
+  S.questions.forEach(q=>{if(!S.bd[q.p])S.bd[q.p]={c:0,t:0};});
+  showScreen("quiz");loadQ();
+}
+
+function loadQ(){
+  if(S.idx>=S.questions.length){endQuiz();return;}
+  const q=S.questions[S.idx];
+  S.answered=false;S.timeLeft=20;S.tStart=Date.now();
+  document.getElementById("prog-bar").style.width=(S.idx/S.questions.length*100)+"%";
+  document.getElementById("q-counter").textContent="Pergunta "+(S.idx+1)+" de "+S.questions.length;
+  document.getElementById("q-badge").textContent=q.p+" · "+PROC_NAMES[q.p];
+  document.getElementById("q-text").textContent=q.t;
+  const opts=document.getElementById("options");
+  const sh=shuffle(q.o.map((o,i)=>({text:o,orig:i})));
+  opts.innerHTML="";
+  sh.forEach(opt=>{
+    const b=document.createElement("button");
+    b.className="opt";b.textContent=opt.text;b.dataset.orig=opt.orig;
+    b.onclick=()=>answer(b,opt.orig===q.a,q);
+    opts.appendChild(b);
+  });
+  const fb=document.getElementById("feedback");
+  fb.style.display="none";fb.className="feedback";
+  document.getElementById("next-btn").style.display="none";
+  document.getElementById("timer").className="timer";
+  clearInterval(S.timerInterval);tick();S.timerInterval=setInterval(tick,1000);
+}
+
+function tick(){
+  const el=document.getElementById("timer");
+  el.textContent=S.timeLeft;
+  if(S.timeLeft<=5)el.className="timer urgent";
+  if(S.timeLeft<=0){clearInterval(S.timerInterval);if(!S.answered)timeOut();return;}
+  S.timeLeft--;
+}
+
+function timeOut(){
+  S.answered=true;S.streak=0;
+  const q=S.questions[S.idx];
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(parseInt(b.dataset.orig)===q.a)b.classList.add("reveal");});
+  const fb=document.getElementById("feedback");
+  fb.className="feedback fail";fb.textContent="⏱ Tempo esgotado! "+q.e;fb.style.display="block";
+  document.getElementById("next-btn").style.display="inline-flex";
+  S.times.push(20);S.bd[q.p].t++;
+  S.answers.push({proc:q.p,question:q.t,chosen:"(tempo esgotado)",correct_ans:q.o[q.a],ok:false,timeout:true,time:20});
+}
+
+function answer(btn,ok,q){
+  if(S.answered)return;
+  S.answered=true;clearInterval(S.timerInterval);
+  const elapsed=Math.round((Date.now()-S.tStart)/1000);
+  const chosenText=btn.textContent;
+  const correctText=q.o[q.a];
+  S.times.push(elapsed);S.bd[q.p].t++;
+  document.querySelectorAll(".opt").forEach(b=>{b.disabled=true;if(parseInt(b.dataset.orig)===q.a)b.classList.add("correct");});
+  const fb=document.getElementById("feedback");
+  if(ok){
+    btn.classList.add("correct");S.correct++;S.streak++;
+    if(S.streak>S.maxStreak)S.maxStreak=S.streak;
+    const bonus=Math.max(0,20-elapsed);
+    const pts=100+bonus*5+(S.streak>1?(S.streak-1)*20:0);
+    S.score+=pts;S.bd[q.p].c++;
+    fb.className="feedback ok";
+    fb.textContent="✓ Correto! +"+pts+" pts"+(S.streak>1?" (sequência ×"+S.streak+")":"")+' — '+q.e;
+    S.answers.push({proc:q.p,question:q.t,chosen:chosenText,correct_ans:correctText,ok:true,timeout:false,time:elapsed});
+  }else{
+    btn.classList.add("wrong");S.streak=0;
+    fb.className="feedback fail";fb.textContent="✗ Incorreto. "+q.e;
+    S.answers.push({proc:q.p,question:q.t,chosen:chosenText,correct_ans:correctText,ok:false,timeout:false,time:elapsed});
+  }
+  fb.style.display="block";
+  document.getElementById("next-btn").style.display="inline-flex";
+}
+
+function nextQ(){S.idx++;loadQ();}
+
+/* ══ RESULT ══ */
+async function endQuiz(){
+  clearInterval(S.timerInterval);
+  document.getElementById("r-score").textContent=S.score.toLocaleString("pt-BR");
+  const pct=Math.round(S.correct/S.questions.length*100);
+  document.getElementById("r-label").textContent=S.correct+" de "+S.questions.length+" corretas ("+pct+"%)";
+  document.getElementById("r-correct").textContent=S.correct+"/"+S.questions.length;
+  const avg=S.times.length?Math.round(S.times.reduce((a,b)=>a+b,0)/S.times.length):0;
+  document.getElementById("r-avg").textContent=avg+"s";
+  document.getElementById("r-streak").textContent=S.maxStreak;
+  let html="";const needs=[];
+  for(const[proc,data]of Object.entries(S.bd)){
+    const p=data.t>0?Math.round(data.c/data.t*100):0;
+    html+='<span class="badge '+pctClass(p)+'">'+proc+" "+p+"% ("+data.c+"/"+data.t+")</span>";
+    if(p<60)needs.push(proc+" — "+PROC_NAMES[proc]);
+  }
+  document.getElementById("r-badges").innerHTML=html;
+  // progresso de aprovação
+  let approvalHtml="";
+  if(window._firebaseReady&&currentUser){
+    try{
+      const q=window._query(window._col(window._db,"scores"),window._where("login","==",currentUser.login));
+      const snap=await window._getDocs(q);
+      const myGames=[];snap.forEach(doc=>myGames.push(doc.data()));
+      const allGames=[{pct},...myGames];
+      const appr=calcApproval(allGames);
+      const remaining=Math.max(0,APPROVAL_ROUNDS-appr.qualifying);
+      const dots=Array.from({length:APPROVAL_ROUNDS},(_,i)=>`<span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:${i<appr.qualifying?"var(--green)":"var(--border2)"};margin:0 3px"></span>`).join("");
+      if(appr.approved){
+        approvalHtml=`<div style="background:var(--green-l);color:var(--green);border-radius:var(--rs);padding:12px 16px;font-size:14px;font-weight:600;text-align:center;margin-bottom:1rem">🎉 Parabéns! Você está APROVADO nos SIPOCs!</div>`;
+      }else if(pct>=APPROVAL_MIN_PCT){
+        approvalHtml=`<div style="background:var(--green-l);color:var(--green);border-radius:var(--rs);padding:12px 16px;font-size:13px;margin-bottom:1rem">✓ Rodada válida! ${dots}<br><span style="font-size:12px">Faltam <strong>${remaining} rodada${remaining>1?"s":""}</strong> com ≥${APPROVAL_MIN_PCT}%.</span></div>`;
+      }else{
+        approvalHtml=`<div style="background:var(--amber-l);color:var(--amber);border-radius:var(--rs);padding:12px 16px;font-size:13px;margin-bottom:1rem">⚠️ Rodada não contou (abaixo de ${APPROVAL_MIN_PCT}%) ${dots}<br><span style="font-size:12px">Você tem <strong>${appr.qualifying}</strong> de <strong>${APPROVAL_ROUNDS}</strong> rodadas válidas. Continue!</span></div>`;
+      }
+    }catch(e){console.error(e);}
+  }
+  document.getElementById("r-needs").innerHTML=approvalHtml+(needs.length
+    ?'<div style="background:var(--amber-l);color:var(--amber);border-radius:var(--rs);padding:10px 14px;font-size:13px"><strong>⚠️ Processos para reforçar:</strong> '+needs.join(", ")+"</div>"
+    :'<div style="background:var(--green-l);color:var(--green);border-radius:var(--rs);padding:10px 14px;font-size:13px">✅ Ótimo desempenho em todos os processos!</div>');
+  showScreen("result");
+  saveScore(pct);
+}
+
+async function saveScore(pct){
+  const status=document.getElementById("save-status");
+  status.innerHTML='<span class="spinner"></span> Salvando...';
+  if(!window._firebaseReady||!currentUser){status.textContent="⚠️ Firebase não configurado.";return;}
+  try{
+    const bdFlat={};
+    for(const[proc,data]of Object.entries(S.bd)){bdFlat["bd_"+proc+"_c"]=data.c;bdFlat["bd_"+proc+"_t"]=data.t;}
+    await window._addDoc(window._col(window._db,"scores"),{
+      login:currentUser.login,name:currentUser.name,email:currentUser.email,squad:currentUser.squad,
+      score:S.score,correct:S.correct,total:S.questions.length,filter:S.filter,
+      pct:pct,ts:window._serverTimestamp(),...bdFlat,
+      answers:S.answers.map(a=>({p:a.proc,q:a.question,ch:a.chosen,ca:a.correct_ans,c:a.ok?1:0,t:a.time,to:a.timeout?1:0}))
+    });
+    status.textContent="✓ Pontuação salva!";
+  }catch(e){console.error(e);status.textContent="⚠️ Erro ao salvar.";}
+}
+
+/* ══ LEADERBOARD ══ */
+function switchLbTab(tab){
+  lbTab=tab;
+  document.querySelectorAll(".lb-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("lbt-"+tab).classList.add("active");
+  document.getElementById("lb-individual").style.display=tab==="individual"?"block":"none";
+  document.getElementById("lb-squad").style.display=tab==="squad"?"block":"none";
+}
+
+function subscribeLB(){
+  if(!window._firebaseReady)return;
+  if(lbUnsub)lbUnsub();
+  const q=window._query(window._col(window._db,"scores"),window._orderBy("score","desc"),window._limit(100));
+  lbUnsub=window._onSnapshot(q,snap=>{
+    const rows=[];snap.forEach(doc=>rows.push(doc.data()));
+    renderLbIndividual(rows);
+    renderLbSquad(rows);
+  });
+}
+
+function renderLbIndividual(rows){
+  // best score per login
+  const byLogin={};
+  rows.forEach(r=>{
+    if(!byLogin[r.login]||r.score>byLogin[r.login].score)byLogin[r.login]=r;
+  });
+  const top=Object.values(byLogin).sort((a,b)=>b.score-a.score);
+  renderPodium("podium-ind",top.slice(0,3));
+  const body=document.getElementById("lb-ind-body");
+  if(!top.length){body.innerHTML='<div class="lb-empty"><span>🏆</span>Nenhuma partida ainda!</div>';return;}
+  const medals=["🥇","🥈","🥉"];
+  let rows2="";
+  top.forEach((r,i)=>{
+    const isMe=r.login===currentUser?.login;
+    const rank=i<3?medals[i]:`<span style="color:var(--hint);font-size:13px">${i+1}</span>`;
+    rows2+=`<tr class="${isMe?"me":""}"><td>${rank}</td><td><strong>${esc(r.name)}</strong><br><span class="squad-chip">${esc(r.squad||"")}</span></td><td style="font-weight:600">${r.score.toLocaleString("pt-BR")}</td><td style="color:var(--muted)">${r.pct}%</td></tr>`;
+  });
+  body.innerHTML=`<table class="lb-table"><thead><tr><th>#</th><th>Jogador</th><th>Pontos</th><th>Acertos</th></tr></thead><tbody>${rows2}</tbody></table>`;
+}
+
+function renderLbSquad(rows){
+  // aggregate by squad: best score sum + avg pct
+  const squads={};
+  rows.forEach(r=>{
+    if(!r.squad)return;
+    if(!squads[r.squad])squads[r.squad]={squad:r.squad,players:new Set(),totalScore:0,totalPct:0,count:0,bestScores:{}};
+    squads[r.squad].players.add(r.login);
+    squads[r.squad].count++;
+    squads[r.squad].totalPct+=r.pct||0;
+    // use best score per login
+    if(!squads[r.squad].bestScores[r.login]||r.score>squads[r.squad].bestScores[r.login])
+      squads[r.squad].bestScores[r.login]=r.score;
+  });
+  const squadList=Object.values(squads).map(s=>{
+    const sumBest=Object.values(s.bestScores).reduce((a,b)=>a+b,0);
+    const avgPct=Math.round(s.totalPct/s.count);
+    return{...s,sumBest,avgPct,playerCount:s.players.size};
+  }).sort((a,b)=>b.sumBest-a.sumBest);
+
+  renderSquadPodium("podium-squad",squadList.slice(0,3));
+  const body=document.getElementById("lb-squad-body");
+  if(!squadList.length){body.innerHTML='<div class="lb-empty"><span>👥</span>Nenhum dado ainda!</div>';return;}
+  const medals=["🥇","🥈","🥉"];
+  let rows2="";
+  const mySquad=currentUser?.squad;
+  squadList.forEach((s,i)=>{
+    const isMe=s.squad===mySquad;
+    const rank=i<3?medals[i]:`<span style="color:var(--hint);font-size:13px">${i+1}</span>`;
+    rows2+=`<tr class="${isMe?"me":""}"><td>${rank}</td><td><strong>${esc(s.squad)}</strong><br><span style="font-size:12px;color:var(--muted)">${s.playerCount} membro${s.playerCount!==1?"s":""}</span></td><td style="font-weight:600">${s.sumBest.toLocaleString("pt-BR")}</td><td style="color:var(--muted)">${s.avgPct}%</td></tr>`;
+  });
+  body.innerHTML=`<table class="lb-table"><thead><tr><th>#</th><th>Squad</th><th>Pontos</th><th>Média</th></tr></thead><tbody>${rows2}</tbody></table>`;
+}
+
+function renderPodium(id,top3){
+  const wrap=document.getElementById(id);
+  if(!top3||!top3.length){wrap.innerHTML="";return;}
+  const order=top3.length>=2?[top3[1],top3[0],top3[2]].filter(Boolean):[top3[0]];
+  const cls=top3.length>=2?["p2","p1","p3"]:["p1"];
+  const h=top3.length>=2?["72px","96px","52px"]:["96px"];
+  const icons=top3.length>=2?["🥈","🥇","🥉"]:["🥇"];
+  let html="";
+  order.forEach((r,i)=>{
+    html+=`<div class="podium-col ${cls[i]}"><div class="podium-avatar">${initials(r.name)}</div><div class="podium-name">${esc(r.name)}</div><div class="podium-squad">${esc(r.squad||"")}</div><div class="podium-pts">${r.score.toLocaleString("pt-BR")} pts</div><div class="podium-block" style="height:${h[i]}">${icons[i]}</div></div>`;
+  });
+  wrap.innerHTML=html;
+}
+
+function renderSquadPodium(id,top3){
+  const wrap=document.getElementById(id);
+  if(!top3||!top3.length){wrap.innerHTML="";return;}
+  const order=top3.length>=2?[top3[1],top3[0],top3[2]].filter(Boolean):[top3[0]];
+  const cls=top3.length>=2?["p2","p1","p3"]:["p1"];
+  const h=top3.length>=2?["72px","96px","52px"]:["96px"];
+  const icons=top3.length>=2?["🥈","🥇","🥉"]:["🥇"];
+  let html="";
+  order.forEach((s,i)=>{
+    const av=s.squad.slice(0,2).toUpperCase();
+    html+=`<div class="podium-col ${cls[i]}"><div class="podium-avatar" style="font-size:13px">${esc(av)}</div><div class="podium-name">${esc(s.squad)}</div><div class="podium-pts">${s.sumBest.toLocaleString("pt-BR")} pts</div><div class="podium-block" style="height:${h[i]}">${icons[i]}</div></div>`;
+  });
+  wrap.innerHTML=html;
+}
+
+/* ══ ADMIN ══ */
+function calcApproval(games){
+  const q=games.filter(g=>g.pct>=APPROVAL_MIN_PCT);
+  return{qualifying:q.length,approved:q.length>=APPROVAL_ROUNDS};
+}
+
+function showAdminLogin(){showScreen("admin-login");document.getElementById("admin-pass").value="";document.getElementById("admin-err").style.visibility="hidden";}
+
+function checkAdmin(){
+  if(document.getElementById("admin-pass").value===ADMIN_PASS){showScreen("admin");loadAdminDashboard();}
+  else{document.getElementById("admin-err").style.visibility="visible";}
+}
+
+function switchAdminTab(tab){
+  document.querySelectorAll(".admin-tab").forEach(t=>t.classList.remove("active"));
+  document.getElementById("tab-"+tab).classList.add("active");
+  document.getElementById("admin-tab-progress").style.display=tab==="progress"?"block":"none";
+  document.getElementById("admin-tab-detail").style.display=tab==="detail"?"block":"none";
+  document.getElementById("admin-tab-users").style.display=tab==="users"?"block":"none";
+  if(tab==="detail")renderDetailReport(window._lastAdminData||[]);
+  if(tab==="users")loadAdminUsers();
+}
+
+function adminFilter(mode,el){
+  adminFilterMode=mode;
+  document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderPeople(window._lastAdminData||[]);
+}
+
+function adminSquadFilterFn(squad,el){
+  adminSquadFilter=squad;
+  document.querySelectorAll(".squad-filter-btn").forEach(b=>b.classList.remove("active"));
+  el.classList.add("active");
+  renderPeople(window._lastAdminData||[]);
+}
+
+async function loadAdminDashboard(){
+  if(!window._firebaseReady)return;
+  document.getElementById("admin-people").innerHTML='<div style="text-align:center;padding:2rem"><span class="spinner"></span></div>';
+  if(adminUnsub)adminUnsub();
+  const q=window._query(window._col(window._db,"scores"),window._orderBy("ts","desc"));
+  adminUnsub=window._onSnapshot(q,snap=>{
+    const rows=[];snap.forEach(doc=>rows.push(doc.data()));
+    window._lastAdminData=rows;
+    renderAdminSummary(rows);
+    renderSquadFilters(rows);
+    renderPeople(rows);
+  });
+}
+
+function renderSquadFilters(rows){
+  const squads=[...new Set(rows.map(r=>r.squad).filter(Boolean))].sort();
+  let html='<div style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:6px">Filtrar por squad:</div><div style="display:flex;gap:8px;flex-wrap:wrap">';
+  html+=`<button class="squad-filter-btn filter-btn ${adminSquadFilter==="all"?"active":""}" onclick="adminSquadFilterFn('all',this)">Todos</button>`;
+  squads.forEach(s=>{
+    html+=`<button class="squad-filter-btn filter-btn ${adminSquadFilter===s?"active":""}" onclick="adminSquadFilterFn('${s}',this)">${esc(s)}</button>`;
+  });
+  html+="</div>";
+  document.getElementById("admin-squad-filter").innerHTML=html;
+}
+
+function renderAdminSummary(rows){
+  const byLogin={};
+  rows.forEach(r=>{
+    if(!byLogin[r.login])byLogin[r.login]={login:r.login,name:r.name,squad:r.squad,games:[]};
+    byLogin[r.login].games.push(r);
+  });
+  const people=Object.values(byLogin);
+  const approved=people.filter(p=>calcApproval(p.games).approved).length;
+  const pending=people.length-approved;
+  const avgAll=people.length?Math.round(people.map(p=>p.games.reduce((a,g)=>a+g.pct,0)/p.games.length).reduce((a,b)=>a+b,0)/people.length):0;
+  document.getElementById("admin-summary").innerHTML=`
+    <div class="admin-stat"><div class="admin-stat-val">${people.length}</div><div class="admin-stat-lbl">participantes</div></div>
+    <div class="admin-stat"><div class="admin-stat-val">${rows.length}</div><div class="admin-stat-lbl">partidas</div></div>
+    <div class="admin-stat"><div class="admin-stat-val" style="color:var(--green)">${approved}</div><div class="admin-stat-lbl">aprovados ✅</div></div>
+    <div class="admin-stat"><div class="admin-stat-val" style="color:${pending?"var(--red)":"var(--green)"}">${pending}</div><div class="admin-stat-lbl">pendentes ⏳</div></div>
+    <div class="admin-stat"><div class="admin-stat-val">${avgAll}%</div><div class="admin-stat-lbl">média geral</div></div>`;
+}
+
+function renderPeople(rows){
+  const byLogin={};
+  rows.forEach(r=>{
+    if(!byLogin[r.login])byLogin[r.login]={login:r.login,name:r.name,squad:r.squad,email:r.email,games:[],procMap:{}};
+    byLogin[r.login].games.push(r);
+    Object.keys(PROC_NAMES).forEach(proc=>{
+      const c=r["bd_"+proc+"_c"]||0,t=r["bd_"+proc+"_t"]||0;
+      if(t>0){
+        if(!byLogin[r.login].procMap[proc])byLogin[r.login].procMap[proc]={c:0,t:0};
+        byLogin[r.login].procMap[proc].c+=c;byLogin[r.login].procMap[proc].t+=t;
+      }
+    });
+  });
+  let people=Object.values(byLogin).map(p=>{
+    const appr=calcApproval(p.games);
+    const bestScore=Math.max(...p.games.map(g=>g.score||0));
+    const bestPct=Math.max(...p.games.map(g=>g.pct||0));
+    const avgPct=Math.round(p.games.reduce((a,g)=>a+g.pct,0)/p.games.length);
+    const lastGame=p.games[0];
+    const needsProcs=Object.entries(p.procMap).filter(([,d])=>d.t>0&&Math.round(d.c/d.t*100)<60).map(([k])=>k);
+    return{...p,appr,bestScore,bestPct,avgPct,lastGame,needsProcs};
+  });
+  if(adminFilterMode==="needs")people=people.filter(p=>!p.appr.approved);
+  if(adminFilterMode==="ok")people=people.filter(p=>p.appr.approved);
+  if(adminSquadFilter!=="all")people=people.filter(p=>p.squad===adminSquadFilter);
+  people.sort((a,b)=>{if(a.appr.approved!==b.appr.approved)return a.appr.approved?-1:1;return b.bestScore-a.bestScore;});
+  const container=document.getElementById("admin-people");
+  if(!people.length){container.innerHTML='<div style="text-align:center;padding:2rem;color:var(--muted)">Nenhum resultado.</div>';return;}
+  let html="";
+  people.forEach(p=>{
+    const lastDate=p.lastGame.ts?new Date(p.lastGame.ts.toDate()).toLocaleDateString("pt-BR"):"—";
+    let statusTag=p.appr.approved?'<span class="tag-ok">✅ Aprovado</span>':`<span class="tag-needs">⏳ ${p.appr.qualifying}/${APPROVAL_ROUNDS} rodadas</span>`;
+    const dots=Array.from({length:APPROVAL_ROUNDS},(_,i)=>`<span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${i<p.appr.qualifying?"var(--green)":"var(--border2)"};margin:0 2px"></span>`).join("");
+    const roundsPct=Math.min(100,Math.round(p.appr.qualifying/APPROVAL_ROUNDS*100));
+    const roundsBar=`<div style="margin-bottom:1rem"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><span style="font-size:12px;font-weight:500;color:var(--muted)">Progresso de aprovação ${dots}</span><span style="font-size:12px;color:${p.appr.approved?"var(--green)":"var(--muted)"}">${p.appr.qualifying}/${APPROVAL_ROUNDS} rodadas ≥${APPROVAL_MIN_PCT}%</span></div><div class="proc-track" style="height:10px"><div class="proc-fill ${p.appr.approved?"fill-ok":p.appr.qualifying>0?"fill-mid":"fill-low"}" style="width:${roundsPct}%"></div></div></div>`;
+    let procBars="";
+    Object.entries(PROC_NAMES).forEach(([proc,name])=>{
+      const data=p.procMap[proc];
+      if(!data||data.t===0){procBars+=`<div class="proc-row"><span class="proc-label">${proc} <span style="font-size:10px;color:var(--hint)">${name}</span></span><div class="proc-track"><div class="proc-fill" style="width:0%;background:var(--border2)"></div></div><span class="proc-pct" style="color:var(--hint)">—</span></div>`;}
+      else{const pct=Math.round(data.c/data.t*100);procBars+=`<div class="proc-row"><span class="proc-label">${proc} <span style="font-size:10px;color:var(--hint)">${name}</span></span><div class="proc-track"><div class="proc-fill ${pctFillClass(pct)}" style="width:${pct}%"></div></div><span class="proc-pct" style="color:${pctColor(pct)}">${pct}%</span></div>`;}
+    });
+    html+=`<div class="person-card" style="${p.appr.approved?"border-color:var(--green)":""}">
+      <div class="person-top">
+        <div><div class="person-name">${esc(p.name)}</div><div class="person-meta"><span class="squad-chip">${esc(p.squad||"")}</span> · ${p.games.length} partida${p.games.length>1?"s":""} · ${lastDate} · Melhor: ${p.bestPct}%</div></div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${statusTag}<span style="font-size:13px;font-weight:600;color:var(--purple)">${p.bestScore.toLocaleString("pt-BR")} pts</span></div>
+      </div>
+      ${roundsBar}
+      ${!p.appr.approved&&p.needsProcs.length?`<div style="background:var(--amber-l);color:var(--amber);border-radius:var(--rs);padding:8px 12px;font-size:12px;margin-bottom:1rem">⚠️ Processos para reforçar: <strong>${p.needsProcs.map(k=>k+" — "+PROC_NAMES[k]).join(", ")}</strong></div>`:""}
+      <details><summary style="font-size:12px;font-weight:500;color:var(--muted);margin-bottom:.75rem;cursor:pointer">▸ Ver desempenho por processo</summary><div class="proc-bars" style="margin-top:.5rem">${procBars}</div></details>
+    </div>`;
+  });
+  container.innerHTML=html;
+}
+
+function renderDetailReport(rows){
+  const body=document.getElementById("admin-detail-body");
+  if(!rows.length){body.innerHTML='<div style="text-align:center;padding:2rem;color:var(--muted)">Nenhum dado.</div>';return;}
+  const sorted=[...rows].sort((a,b)=>{
+    if(a.name<b.name)return -1;if(a.name>b.name)return 1;
+    return(a.ts?a.ts.toMillis():0)-(b.ts?b.ts.toMillis():0);
+  });
+  let html='<div style="overflow-x:auto"><table class="detail-table"><thead><tr><th>#</th><th>Jogador</th><th>Squad</th><th>Data/Hora</th><th>Processo</th><th>Pergunta</th><th>Resposta Escolhida</th><th>Resposta Correta</th><th>Resultado</th><th>Tempo</th></tr></thead><tbody>';
+  let n=1;
+  sorted.forEach(r=>{
+    const date=r.ts?new Date(r.ts.toDate()).toLocaleString("pt-BR"):"—";
+    html+=`<tr class="group-header"><td colspan="10">🎮 ${esc(r.name)} (${esc(r.squad||"")}) · ${date} · ${r.pct}% (${r.correct}/${r.total})</td></tr>`;
+    if(r.answers&&r.answers.length){
+      r.answers.forEach(a=>{
+        const res=a.to?'<span class="ans-timeout">⏱ Tempo</span>':a.c?'<span class="ans-ok">✓ Acerto</span>':'<span class="ans-fail">✗ Erro</span>';
+        const cs=a.to?"color:var(--hint)":a.c?"color:var(--green)":"color:var(--red)";
+        html+=`<tr><td style="color:var(--hint)">${n++}</td><td>${esc(r.name)}</td><td><span class="squad-chip">${esc(r.squad||"")}</span></td><td style="white-space:nowrap">${date}</td><td><span style="background:var(--purple-l);color:var(--purple-d);padding:2px 7px;border-radius:4px;font-size:11px;font-weight:500">${esc(a.p||"")}</span></td><td style="max-width:220px">${esc(a.q||"")}</td><td style="max-width:180px;${cs}">${esc(a.ch||"—")}</td><td style="max-width:180px;color:var(--green)">${esc(a.ca||"—")}</td><td>${res}</td><td style="color:var(--muted)">${a.t!=null?a.t+"s":"—"}</td></tr>`;
+      });
+    }else{html+=`<tr><td colspan="10" style="color:var(--hint);font-size:12px;padding:8px">Respostas detalhadas não disponíveis (partida anterior à atualização)</td></tr>`;}
+  });
+  html+="</tbody></table></div>";
+  body.innerHTML=html;
+}
+
+async function loadAdminUsers(){
+  if(!window._firebaseReady)return;
+  const body=document.getElementById("admin-users-body");
+  try{
+    const snap=await window._getDocs(window._col(window._db,"users"));
+    const users=[];snap.forEach(doc=>users.push(doc.data()));
+    users.sort((a,b)=>a.name.localeCompare(b.name));
+    if(!users.length){body.innerHTML='<div class="lb-empty"><span>👥</span>Nenhum usuário cadastrado.</div>';return;}
+    let html='<table class="lb-table"><thead><tr><th>#</th><th>Nome</th><th>Login</th><th>E-mail</th><th>Squad</th></tr></thead><tbody>';
+    users.forEach((u,i)=>{
+      html+=`<tr><td style="color:var(--hint)">${i+1}</td><td><strong>${esc(u.name)}</strong></td><td style="color:var(--muted);font-size:13px">${esc(u.login)}</td><td style="font-size:13px;color:var(--muted)">${esc(u.email)}</td><td><span class="squad-chip">${esc(u.squad||"")}</span></td></tr>`;
+    });
+    html+="</tbody></table>";
+    body.innerHTML=html;
+  }catch(e){body.innerHTML='<div style="padding:2rem;text-align:center;color:var(--muted)">Erro ao carregar usuários.</div>';}
+}
+
+/* ══ EXPORT XLSX ══ */
+async function exportXlsx(){
+  const rows=window._lastAdminData||[];
+  if(!rows.length){alert("Nenhum dado.");return;}
+  if(!window.XLSX){
+    const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+    document.head.appendChild(s);await new Promise(r=>s.onload=r);
+  }
+  const XL=window.XLSX,wb=XL.utils.book_new();
+  const playerMap={};
+  rows.forEach(r=>{
+    if(!playerMap[r.login])playerMap[r.login]={login:r.login,name:r.name,squad:r.squad,email:r.email,games:[],procMap:{}};
+    playerMap[r.login].games.push(r);
+    Object.keys(PROC_NAMES).forEach(proc=>{
+      const c=r["bd_"+proc+"_c"]||0,t=r["bd_"+proc+"_t"]||0;
+      if(t>0){if(!playerMap[r.login].procMap[proc])playerMap[r.login].procMap[proc]={c:0,t:0};playerMap[r.login].procMap[proc].c+=c;playerMap[r.login].procMap[proc].t+=t;}
+    });
+  });
+  const players=Object.values(playerMap).map(p=>{
+    const appr=calcApproval(p.games);
+    const bestScore=Math.max(...p.games.map(g=>g.score||0));
+    const bestPct=Math.max(...p.games.map(g=>g.pct||0));
+    const totalCorrect=p.games.reduce((a,g)=>a+(g.correct||0),0);
+    const totalQ=p.games.reduce((a,g)=>a+(g.total||0),0);
+    return{...p,appr,bestScore,bestPct,totalCorrect,totalQ};
+  }).sort((a,b)=>b.bestScore-a.bestScore);
+  const playerNames=players.map(p=>p.name);
+  const allQMap={};
+  rows.forEach(r=>{if(!r.answers)return;r.answers.forEach(a=>{const key=(a.p||"")+"||"+(a.q||"");if(!allQMap[key])allQMap[key]={proc:a.p||"",question:a.q||"",correct_ans:a.ca||"",responses:{}};if(!allQMap[key].responses[r.name])allQMap[key].responses[r.name]=[];allQMap[key].responses[r.name].push(a);});});
+  const allQ=Object.values(allQMap);
+  // Aba 1 Overview
+  const ov=[["#","Pergunta","Processo","Precisão","Tempo Médio","Corretos","Erros","Tempo Esgotado",...playerNames]];
+  allQ.forEach((q,i)=>{
+    const tr=playerNames.filter(n=>q.responses[n]?.length).length;
+    const tc=playerNames.filter(n=>(q.responses[n]||[]).some(a=>a.c===1)).length;
+    const tw=playerNames.filter(n=>(q.responses[n]||[]).some(a=>a.c===0&&!a.to)).length;
+    const tt=playerNames.filter(n=>(q.responses[n]||[]).some(a=>a.to===1)).length;
+    const times=playerNames.flatMap(n=>(q.responses[n]||[]).map(a=>parseInt(a.t)||0)).filter(t=>t>0);
+    const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
+    ov.push([i+1,q.question,q.proc,tr>0?Math.round(tc/tr*100)+"%":"—",fmtTime(avg),tc,tw,tt,...playerNames.map(n=>{const r=q.responses[n];if(!r?.length)return"(não respondeu)";const last=r[r.length-1];return last.to?"⏱ Tempo esgotado":last.ch||"—";})]);
+  });
+  const ws1=XL.utils.aoa_to_sheet(ov);ws1["!cols"]=[{wch:4},{wch:60},{wch:8},{wch:12},{wch:14},{wch:10},{wch:8},{wch:14},...playerNames.map(()=>({wch:36}))];
+  XL.utils.book_append_sheet(wb,ws1,"Overview");
+  // Aba 2 Participant Data
+  const pd=[["Rank","Nome","Login","E-mail","Squad","Partidas","Total Perguntas","Precisão","Melhor Pontuação","Acertos","Rodadas Válidas","Status"]];
+  players.forEach((p,i)=>{pd.push([i+1,p.name,p.login,p.email||"",p.squad||"",p.games.length,p.totalQ,p.totalQ?Math.round(p.totalCorrect/p.totalQ*100)+"%":"—",p.bestScore,p.totalCorrect,p.appr.qualifying+"/"+APPROVAL_ROUNDS,p.appr.approved?"Aprovado":"Pendente"]);});
+  const ws2=XL.utils.aoa_to_sheet(pd);ws2["!cols"]=[{wch:6},{wch:24},{wch:16},{wch:28},{wch:18},{wch:10},{wch:16},{wch:10},{wch:16},{wch:10},{wch:22},{wch:12}];
+  XL.utils.book_append_sheet(wb,ws2,"Participant Data");
+  // Aba 3 Time Data
+  const td=[["#","Pergunta","Processo","Precisão","Tempo Médio",...playerNames]];
+  allQ.forEach((q,i)=>{
+    const times=playerNames.flatMap(n=>(q.responses[n]||[]).map(a=>parseInt(a.t)||0)).filter(t=>t>0);
+    const avg=times.length?Math.round(times.reduce((a,b)=>a+b,0)/times.length):0;
+    const tr=playerNames.filter(n=>q.responses[n]?.length).length;
+    const tc=playerNames.filter(n=>(q.responses[n]||[]).some(a=>a.c===1)).length;
+    td.push([i+1,q.question,q.proc,tr>0?Math.round(tc/tr*100)+"%":"—",fmtTime(avg),...playerNames.map(n=>{const r=q.responses[n];if(!r?.length)return"—";const t=r[r.length-1].t;return t!=null?fmtTime(parseInt(t)):"—";})]);
+  });
+  const ws3=XL.utils.aoa_to_sheet(td);ws3["!cols"]=[{wch:4},{wch:60},{wch:8},{wch:10},{wch:14},...playerNames.map(()=>({wch:16}))];
+  XL.utils.book_append_sheet(wb,ws3,"Time Data");
+  // Aba 4 Quiz Details
+  const qd=[["Jogador","Login","E-mail","Squad","Data","Hora","Nº Partida","Pontuação","% Acertos","Rodada Válida","Nº Pergunta","Processo","Pergunta","Resposta Escolhida","Resposta Correta","Resultado","Tempo (s)"]];
+  players.forEach(p=>{
+    [...p.games].sort((a,b)=>(a.ts?.toMillis()||0)-(b.ts?.toMillis()||0)).forEach((g,gi)=>{
+      const d=g.ts?new Date(g.ts.toDate()):null;
+      const dateStr=d?d.toLocaleDateString("pt-BR"):"—";
+      const timeStr=d?d.toLocaleTimeString("pt-BR"):"—";
+      if(g.answers?.length){
+        g.answers.forEach((a,ai)=>{qd.push([p.name,p.login,p.email||"",p.squad||"",dateStr,timeStr,gi+1,g.score||0,(g.pct||0)+"%",g.pct>=APPROVAL_MIN_PCT?"Sim":"Não",ai+1,a.p||"",a.q||"",a.ch||"(tempo esgotado)",a.ca||"",a.to?"Tempo esgotado":a.c?"Acerto":"Erro",a.t??"—"]);});
+      }else{qd.push([p.name,p.login,p.email||"",p.squad||"",dateStr,timeStr,gi+1,g.score||0,(g.pct||0)+"%",g.pct>=APPROVAL_MIN_PCT?"Sim":"Não","—","—","Respostas não disponíveis","—","—","—","—"]);}
+    });
+  });
+  const ws4=XL.utils.aoa_to_sheet(qd);ws4["!cols"]=[{wch:22},{wch:16},{wch:28},{wch:18},{wch:12},{wch:10},{wch:10},{wch:12},{wch:10},{wch:14},{wch:8},{wch:8},{wch:55},{wch:38},{wch:38},{wch:16},{wch:10}];
+  XL.utils.book_append_sheet(wb,ws4,"Quiz Details");
+  // Aba 5 Squad
+  const sq=[["Squad","Membros","Partidas","Pontos (soma best)","Média %","Aprovados","Pendentes"]];
+  const squadMap={};
+  rows.forEach(r=>{if(!r.squad)return;if(!squadMap[r.squad])squadMap[r.squad]={squad:r.squad,logins:new Set(),games:[],bestScores:{}};squadMap[r.squad].logins.add(r.login);squadMap[r.squad].games.push(r);if(!squadMap[r.squad].bestScores[r.login]||r.score>squadMap[r.squad].bestScores[r.login])squadMap[r.squad].bestScores[r.login]=r.score;});
+  Object.values(squadMap).sort((a,b)=>Object.values(b.bestScores).reduce((x,y)=>x+y,0)-Object.values(a.bestScores).reduce((x,y)=>x+y,0)).forEach(s=>{
+    const sumBest=Object.values(s.bestScores).reduce((x,y)=>x+y,0);
+    const avgPct=Math.round(s.games.reduce((x,g)=>x+g.pct,0)/s.games.length);
+    const loginsByLogin={};s.games.forEach(g=>{if(!loginsByLogin[g.login])loginsByLogin[g.login]=[];loginsByLogin[g.login].push(g);});
+    const appr=Object.values(loginsByLogin).filter(games=>calcApproval(games).approved).length;
+    sq.push([s.squad,s.logins.size,s.games.length,sumBest,avgPct+"%",appr,s.logins.size-appr]);
+  });
+  const ws5=XL.utils.aoa_to_sheet(sq);ws5["!cols"]=[{wch:20},{wch:12},{wch:12},{wch:20},{wch:12},{wch:12},{wch:12}];
+  XL.utils.book_append_sheet(wb,ws5,"Ranking por Squad");
+  // Aba 6 Desempenho por Processo
+  const pk=Object.keys(PROC_NAMES);
+  const dp=[["Jogador","Squad","Status","Rodadas Válidas",...pk.map(k=>k+" Acertos"),...pk.map(k=>k+" Total"),...pk.map(k=>k+" %")]];
+  players.forEach(p=>{dp.push([p.name,p.squad||"",p.appr.approved?"Aprovado":"Pendente",p.appr.qualifying+"/"+APPROVAL_ROUNDS,...pk.map(k=>p.procMap[k]?.c||0),...pk.map(k=>p.procMap[k]?.t||0),...pk.map(k=>{const d=p.procMap[k];return d?.t>0?Math.round(d.c/d.t*100)+"%":"—";})]);});
+  const ws6=XL.utils.aoa_to_sheet(dp);ws6["!cols"]=[{wch:22},{wch:18},{wch:14},{wch:16},...Array(pk.length*3).fill({wch:16})];
+  XL.utils.book_append_sheet(wb,ws6,"Desempenho por Processo");
+
+  const date=new Date().toLocaleDateString("pt-BR").replace(/\//g,"-");
+  XL.writeFile(wb,"SIPOC_Quiz_Relatorio_"+date+".xlsx");
+}
+
+/* ── Auto login por sessão ── */
+(function(){
+  const saved=sessionStorage.getItem("quiz_user");
+  if(saved){try{currentUser=JSON.parse(saved);renderTopbarUser();renderHomeUserInfo();showScreen("home");}catch(e){}}
+})();
+</script>
+</body>
+</html>
